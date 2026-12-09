@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.6</string>
+    <string name="about">Open source · version 0.6.1</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -575,4 +575,23 @@
     <string name="tpl_strict_no">Keep automatic reading too</string>
     <string name="pay_o_no_template">Doesn\'t match a saved message</string>
     <string name="pay_o_promo">Looks like marketing, ignored</string>
+    <string name="sw_delete">Delete</string>
+    <string name="sw_edit">Edit</string>
+    <string name="sw_details">Details</string>
+    <string name="sw_ignore">Not a purchase</string>
+    <string name="sw_none">Nothing</string>
+    <string name="sw_edit_title">Edit purchase</string>
+    <string name="sw_amount">Amount</string>
+    <string name="sw_shop">Shop</string>
+    <string name="sw_note">Note</string>
+    <string name="sw_category">Category</string>
+    <string name="sw_deleted">%1$s deleted</string>
+    <string name="sw_title">Swipe actions</string>
+    <string name="sw_body">Choose what shows up when you swipe a purchase in the list. Swipe, then tap the button.</string>
+    <string name="sw_try">Try it here</string>
+    <string name="sw_preview_meta">Groceries · QNB</string>
+    <string name="sw_left">Swipe left</string>
+    <string name="sw_right">Swipe right</string>
+    <string name="sw_full">Full swipe acts at once</string>
+    <string name="sw_full_sub">Swipe all the way across to run the action without tapping the button.</string>
 </resources>

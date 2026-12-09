@@ -41,6 +41,7 @@ import app.masroof.ui.TopBar
 import app.masroof.ui.label
 import app.masroof.ui.theme.C
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.outlined.Edit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -51,13 +52,22 @@ fun TransactionScreen(nav: NavHostController, id: Long) {
     val cats by remember { repo.dao.categories() }.collectAsState(initial = emptyList())
     var rememberRule by remember { mutableStateOf(true) }
     var share by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf(false) }
     LaunchedEffect(txn?.myShareMinor) { txn?.myShareMinor?.let { share = Money.plain(it) } }
 
     val t = txn ?: return
     val cat = cats.firstOrNull { it.id == t.categoryId }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        TopBar(null, onBack = { nav.popBackStack() })
+        TopBar(null, onBack = { nav.popBackStack() }) {
+            androidx.compose.material3.IconButton(onClick = { editing = true }) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.sw_edit), tint = C.Ink
+                )
+            }
+        }
+        if (editing) EditTxnSheet(t, cats) { editing = false }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             InitialTile(t.merchant, cat.colorOr(), size = 56)
             Spacer(Modifier.height(8.dp))

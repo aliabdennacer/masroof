@@ -1,5 +1,12 @@
 package app.masroof.ui
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxHeight
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -230,53 +237,116 @@ fun TxnRow(
 }
 
 
+/** One button revealed behind a row when it is swiped. */
+data class SwipeAction(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val bg: Color,
+    val fg: Color,
+    val onClick: () -> Unit,
+)
+
 /**
- * A row that can be swiped: towards the end to change the category,
- * towards the start to flip "not an expense". It springs back after acting.
+ * A row that slides to reveal a button. Swiping left shows [left] on the right edge,
+ * swiping right shows [right] on the left edge. Directions are physical, so they stay
+ * the same in Arabic. With [fullSwipe], dragging past half the row runs the action at once.
+ * Only one row is open at a time: [openKey] holds the open row's key.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeRow(
-    startLabel: String,
-    endLabel: String,
-    onSwipeToEnd: () -> Unit,
-    onSwipeToStart: () -> Unit,
+    rowKey: Any,
+    openKey: androidx.compose.runtime.MutableState<Any?>,
+    left: SwipeAction?,
+    right: SwipeAction?,
+    fullSwipe: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when (value) {
-                androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd -> {
-                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onSwipeToEnd()
-                }
-                androidx.compose.material3.SwipeToDismissBoxValue.EndToStart -> {
-                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onSwipeToStart()
-                }
-                else -> Unit
-            }
-            false
-        },
-        positionalThreshold = { it * 0.35f },
-    )
-    androidx.compose.material3.SwipeToDismissBox(
-        state = state,
-        backgroundContent = {
-            val toEnd = state.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd
-            val active = state.dismissDirection != androidx.compose.material3.SwipeToDismissBoxValue.Settled
-            Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
-                    .background(if (!active) Color.Transparent else if (toEnd) C.LimeSoft else C.WarnSoft)
-                    .padding(horizontal = 18.dp),
-                contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd
-            ) {
-                if (active) Text(
-                    if (toEnd) startLabel else endLabel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (toEnd) C.LimeInk else C.Warn
-                )
-            }
-        },
+    val revealDp = 92.dp
+    val reveal = with(density) { revealDp.toPx() }
+    val offset = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var width by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val spring = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.85f, stiffness = 500f)
+
+    fun close() {
+        scope.launch { offset.animateTo(0f, spring) }
+        if (openKey.value == rowKey) openKey.value = null
+    }
+    fun run(a: SwipeAction) {
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        close(); a.onClick()
+    }
+    androidx.compose.runtime.LaunchedEffect(openKey.value) {
+        if (openKey.value != rowKey && offset.value != 0f) offset.animateTo(0f, spring)
+    }
+
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .onSizeChanged { width = it.width }
     ) {
-        Box(Modifier.fillMaxWidth().background(C.Card)) { content() }
+        val v = offset.value
+        if (v < 0f && left != null) {
+            Box(Modifier.matchParentSize().background(left.bg)) {
+                ActionCell(left, revealDp, androidx.compose.ui.AbsoluteAlignment.CenterRight) { run(left) }
+            }
+        } else if (v > 0f && right != null) {
+            Box(Modifier.matchParentSize().background(right.bg)) {
+                ActionCell(right, revealDp, androidx.compose.ui.AbsoluteAlignment.CenterLeft) { run(right) }
+            }
+        }
+        Box(
+            Modifier.fillMaxWidth()
+                .absoluteOffset { androidx.compose.ui.unit.IntOffset(offset.value.toInt(), 0) }
+                .background(C.Card)
+                .pointerInput(left != null, right != null, fullSwipe, width) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { openKey.value = rowKey },
+                        onDragEnd = {
+                            val x = offset.value
+                            val full = width * 0.5f
+                            when {
+                                fullSwipe && x <= -full && left != null -> run(left)
+                                fullSwipe && x >= full && right != null -> run(right)
+                                x < -reveal / 2 && left != null -> scope.launch { offset.animateTo(-reveal, spring) }
+                                x > reveal / 2 && right != null -> scope.launch { offset.animateTo(reveal, spring) }
+                                else -> close()
+                            }
+                        },
+                        onDragCancel = { close() },
+                        onHorizontalDrag = { change, d ->
+                            change.consume()
+                            val maxLeft = if (left == null) 0f else if (fullSwipe) width.toFloat() else reveal * 1.25f
+                            val maxRight = if (right == null) 0f else if (fullSwipe) width.toFloat() else reveal * 1.25f
+                            scope.launch { offset.snapTo((offset.value + d).coerceIn(-maxLeft, maxRight)) }
+                        },
+                    )
+                }
+        ) {
+            content()
+            // While open, a tap on the row just closes it.
+            if (offset.value != 0f) {
+                Box(Modifier.matchParentSize().clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                ) { close() })
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.ActionCell(
+    a: SwipeAction, w: androidx.compose.ui.unit.Dp, align: Alignment, onClick: () -> Unit,
+) {
+    Column(
+        Modifier.align(align).width(w).fillMaxHeight().clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Icon(a.icon, contentDescription = null, tint = a.fg, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(a.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = a.fg, maxLines = 1)
     }
 }

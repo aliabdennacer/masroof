@@ -147,7 +147,8 @@ fun SettingsScreen(nav: NavHostController) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            NavRow(stringResource(R.string.customise_home), null, { nav.navigate(Routes.HOME_CARDS) }, showDivider = false)
+            NavRow(stringResource(R.string.customise_home), null, { nav.navigate(Routes.HOME_CARDS) })
+            NavRow(stringResource(R.string.sw_title), null, { nav.navigate(Routes.SWIPE) }, showDivider = false)
         }
 
         SectionLabel(stringResource(R.string.sec_notifications))

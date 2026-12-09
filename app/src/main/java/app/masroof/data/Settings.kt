@@ -17,6 +17,10 @@ data class Prefs(
     val ignoreOwnTransfers: Boolean = true,
     /** When on, only messages matching a saved template count. */
     val onlyTemplates: Boolean = false,
+    /** Transaction swipe actions: delete, edit, details, ignore or none. */
+    val swipeLeft: String = "delete",
+    val swipeRight: String = "edit",
+    val swipeFull: Boolean = false,
     /** 0 = follow the phone, 1 = light, 2 = dark. */
     val themeMode: Int = 0,
     val accent: String = "lime",
@@ -84,6 +88,9 @@ class Settings(context: Context) {
         hideAmounts = sp.getBoolean("hide", false),
         ignoreOwnTransfers = sp.getBoolean("ignoreTransfers", true),
         onlyTemplates = sp.getBoolean("onlyTemplates", false),
+        swipeLeft = sp.getString("swipeLeft", "delete") ?: "delete",
+        swipeRight = sp.getString("swipeRight", "edit") ?: "edit",
+        swipeFull = sp.getBoolean("swipeFull", false),
         themeMode = sp.getInt("theme", 0),
         accent = sp.getString("accent", "lime") ?: "lime",
         budgetWarnings = sp.getBoolean("warnings", true),
@@ -124,6 +131,9 @@ class Settings(context: Context) {
             .putBoolean("hide", p.hideAmounts)
             .putBoolean("ignoreTransfers", p.ignoreOwnTransfers)
             .putBoolean("onlyTemplates", p.onlyTemplates)
+            .putString("swipeLeft", p.swipeLeft)
+            .putString("swipeRight", p.swipeRight)
+            .putBoolean("swipeFull", p.swipeFull)
             .putInt("theme", p.themeMode)
             .putString("accent", p.accent)
             .putBoolean("warnings", p.budgetWarnings)

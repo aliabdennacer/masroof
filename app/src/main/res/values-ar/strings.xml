@@ -167,7 +167,7 @@
     <string name="language">اللغة</string>
     <string name="rescan">اقرأ الرسائل مجدداً</string>
     <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
-    <string name="about">مفتوح المصدر · الإصدار 0.6</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.6.1</string>
     <string name="payday_value">يوم %1$d</string>
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
@@ -575,4 +575,23 @@
     <string name="tpl_strict_no">إبقاء القراءة التلقائية أيضاً</string>
     <string name="pay_o_no_template">لا تطابق رسالة محفوظة</string>
     <string name="pay_o_promo">تبدو تسويقية، تم تجاهلها</string>
+    <string name="sw_delete">حذف</string>
+    <string name="sw_edit">تعديل</string>
+    <string name="sw_details">التفاصيل</string>
+    <string name="sw_ignore">ليست عملية شراء</string>
+    <string name="sw_none">لا شيء</string>
+    <string name="sw_edit_title">تعديل العملية</string>
+    <string name="sw_amount">المبلغ</string>
+    <string name="sw_shop">المتجر</string>
+    <string name="sw_note">ملاحظة</string>
+    <string name="sw_category">التصنيف</string>
+    <string name="sw_deleted">حُذفت %1$s</string>
+    <string name="sw_title">إجراءات السحب</string>
+    <string name="sw_body">اختر ما يظهر عند سحب عملية في القائمة. اسحب ثم اضغط الزر.</string>
+    <string name="sw_try">جرّبه هنا</string>
+    <string name="sw_preview_meta">بقالة · QNB</string>
+    <string name="sw_left">السحب لليسار</string>
+    <string name="sw_right">السحب لليمين</string>
+    <string name="sw_full">السحب الكامل ينفّذ فوراً</string>
+    <string name="sw_full_sub">اسحب حتى النهاية لتنفيذ الإجراء دون الضغط على الزر.</string>
 </resources>

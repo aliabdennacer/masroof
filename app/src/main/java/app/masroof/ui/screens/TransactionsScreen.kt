@@ -50,6 +50,9 @@ fun TransactionsScreen(nav: NavHostController) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val all by remember { repo.dao.allTxns() }.collectAsState(initial = emptyList())
     val cats by remember { repo.dao.categories() }.collectAsState(initial = emptyList())
+    val prefs by repo.settings.prefs.collectAsState()
+    val openRow = remember { androidx.compose.runtime.mutableStateOf<Any?>(null) }
+    var editing by remember { androidx.compose.runtime.mutableStateOf<app.masroof.data.Txn?>(null) }
     var query by remember { mutableStateOf("") }
     var catFilter by remember { mutableStateOf<Long?>(null) }
     var showHidden by remember { mutableStateOf(false) }
@@ -105,11 +108,7 @@ fun TransactionsScreen(nav: NavHostController) {
                 CardBox(padding = 14) {
                     list.forEachIndexed { i, t ->
                         val cat = cats.firstOrNull { it.id == t.categoryId }
-                        app.masroof.ui.SwipeRow(
-                            startLabel = stringResource(R.string.swipe_category),
-                            endLabel = stringResource(if (t.kind == app.masroof.data.TxnKind.IGNORED) R.string.swipe_count else R.string.swipe_ignore),
-                            onSwipeToEnd = { nav.navigate(Routes.txn(t.id)) },
-                            onSwipeToStart = {
+                        val onIgnore: () -> Unit = {
                                 val newKind = if (t.kind == app.masroof.data.TxnKind.IGNORED) app.masroof.data.TxnKind.EXPENSE else app.masroof.data.TxnKind.IGNORED
                                 scope.launch {
                                     repo.setKind(t, newKind)
@@ -117,7 +116,25 @@ fun TransactionsScreen(nav: NavHostController) {
                                     val res = snackbar.showSnackbar(msg, ctx.getString(R.string.undo), duration = androidx.compose.material3.SnackbarDuration.Short)
                                     if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) repo.dao.updateTxn(t)
                                 }
-                            },
+                            }
+                        val onDelete: () -> Unit = {
+                                scope.launch {
+                                    repo.dao.deleteTxn(t)
+                                    app.masroof.widget.MasroofWidget.refresh(ctx)
+                                    val res = snackbar.showSnackbar(ctx.getString(R.string.sw_deleted, t.merchant), ctx.getString(R.string.undo), duration = androidx.compose.material3.SnackbarDuration.Short)
+                                    if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                                        repo.dao.insertTxn(t)
+                                        app.masroof.widget.MasroofWidget.refresh(ctx)
+                                    }
+                                }
+                            }
+                        val onEdit: () -> Unit = { editing = t }
+                        val onDetails: () -> Unit = { nav.navigate(Routes.txn(t.id)) }
+                        app.masroof.ui.SwipeRow(
+                            rowKey = t.id, openKey = openRow,
+                            left = swipeActionFor(prefs.swipeLeft, t, onDelete, onEdit, onDetails, onIgnore),
+                            right = swipeActionFor(prefs.swipeRight, t, onDelete, onEdit, onDetails, onIgnore),
+                            fullSwipe = prefs.swipeFull,
                         ) {
                             TxnRow(
                                 cat.colorOr(), t.merchant, metaLine(t, cats), amountText(t), amountColor(t),
@@ -130,4 +147,5 @@ fun TransactionsScreen(nav: NavHostController) {
             }
         }
     }
+    editing?.let { e -> EditTxnSheet(e, cats) { editing = null } }
 }
