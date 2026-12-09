@@ -172,4 +172,16 @@
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
     <string name="lang_ar">العربية</string>
+    <string name="use_notifications">Read notifications instead</string>
+    <string name="notif_access_title">Read purchase notifications</string>
+    <string name="notif_access_body">Masroof can read the notifications your bank SMS, Google Wallet and bank apps already show. It only looks at money notifications, on this phone.</string>
+    <string name="notif_access_steps">On the next screen, find Masroof and switch it on. If it is greyed out, open App info › ⋮ › Allow restricted settings first, then try again.</string>
+    <string name="open_notif_settings">Open notification access</string>
+    <string name="notif_access_on">Notification reading is on</string>
+    <string name="sec_sources">Where purchases come from</string>
+    <string name="src_sms">Bank SMS</string>
+    <string name="src_notifications">Notifications</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="notif_only_new">Notifications only catch new purchases from now on. Past purchases need SMS access or can be added by hand.</string>
 </resources>

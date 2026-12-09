@@ -90,7 +90,7 @@ object SmsParser {
     }
 
     /** The first amount that is not a balance or limit. */
-    private fun firstAmount(body: String): Pair<Long, String>? {
+    fun firstAmount(body: String): Pair<Long, String>? {
         val hits = buildList {
             amountBefore.findAll(body).forEach { add(Triple(it.range.first, it.groupValues[2], it.groupValues[1])) }
             amountAfter.findAll(body).forEach { add(Triple(it.range.first, it.groupValues[1], it.groupValues[2])) }

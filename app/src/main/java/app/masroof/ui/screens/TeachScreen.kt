@@ -97,8 +97,9 @@ fun TeachScreen(nav: NavHostController, sender: String) {
                             Field.CARD -> Color(0xFFE3E8F7) to Color(0xFF26357A)
                             null -> C.Ground to C.Ink
                         }
+                        val abg by androidx.compose.animation.animateColorAsState(bg, label = "word")
                         Box(
-                            Modifier.clip(RoundedCornerShape(8.dp)).background(bg)
+                            Modifier.clip(RoundedCornerShape(8.dp)).background(abg)
                                 .border(1.dp, if (f != null) fg else C.Line, RoundedCornerShape(8.dp))
                                 .clickable {
                                     if (marks[i] == mode) marks.remove(i)

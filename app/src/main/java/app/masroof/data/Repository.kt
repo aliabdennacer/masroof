@@ -93,9 +93,57 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         val a = account ?: Account(sender = key, displayName = prettySender(key))
         if (!a.enabled) return IngestResult(null, null)
 
+        // The same purchase may already have come in through its notification.
+        dao.findSameAmount(parsed.amountMinor, time - 180_000, time + 180_000)
+            ?.takeIf { it.smsKey?.startsWith("n|") == true }?.let { return IngestResult(null, null) }
         val txn = buildTxn(key, body, time, parsed)
         val id = dao.insertTxn(txn)
         if (id <= 0) return IngestResult(null, null) // already imported
+        dao.upsertAccount(a.copy(parsedCount = a.parsedCount + 1, lastSeen = maxOf(a.lastSeen, time)))
+        val saved = txn.copy(id = id)
+        val catName = saved.categoryId?.let { cid -> dao.categoriesNow().firstOrNull { it.id == cid }?.name }
+        IngestResult(saved, catName)
+    }
+
+    /**
+     * Same as [ingestSms] but for a notification (Messages app, Google Wallet, bank apps).
+     * Skips it when the same purchase was already added from the SMS itself.
+     */
+    suspend fun ingestNotification(
+        sender: String, title: String, body: String, time: Long, key: String, assumePurchase: Boolean,
+    ): IngestResult = ingestLock.withLock {
+        val acc = sender.trim()
+        val account = dao.account(acc)
+        var parsed = SmsParser.parse(body, dao.templatesFor(acc))
+            ?: SmsParser.parse("$title. $body", dao.templatesFor(acc))
+        if (parsed == null && assumePurchase) {
+            val amount = SmsParser.firstAmount("$title $body")
+            if (amount != null) {
+                val merchant = title.takeIf { t -> t.isNotBlank() && SmsParser.firstAmount(t) == null }
+                parsed = Parsed(TxnKind.EXPENSE, amount.first, amount.second, merchant?.let(SmsParser::cleanMerchant), null, confident = merchant != null)
+            }
+        }
+        if (parsed == null) {
+            if (SmsParser.isLikelyFinancial(body)) {
+                val inserted = dao.insertUnread(UnreadSms(sender = acc, body = body, time = time))
+                if (inserted > 0) {
+                    val a = account ?: Account(sender = acc, displayName = prettySender(acc))
+                    dao.upsertAccount(a.copy(unreadableCount = a.unreadableCount + 1, lastSeen = maxOf(a.lastSeen, time)))
+                }
+            }
+            return IngestResult(null, null)
+        }
+        val a = account ?: Account(sender = acc, displayName = prettySender(acc))
+        if (!a.enabled) return IngestResult(null, null)
+
+        val p = parsed
+        val merchant = p.merchant ?: prettySender(acc)
+        // Already added from the SMS, or the notification was just updated.
+        if (dao.findSameAmount(p.amountMinor, time - 180_000, time + 180_000) != null) return IngestResult(null, null)
+
+        val txn = buildTxn(acc, body, time, p).copy(merchant = merchant, smsKey = "n|$key|${p.amountMinor}")
+        val id = dao.insertTxn(txn)
+        if (id <= 0) return IngestResult(null, null)
         dao.upsertAccount(a.copy(parsedCount = a.parsedCount + 1, lastSeen = maxOf(a.lastSeen, time)))
         val saved = txn.copy(id = id)
         val catName = saved.categoryId?.let { cid -> dao.categoriesNow().firstOrNull { it.id == cid }?.name }

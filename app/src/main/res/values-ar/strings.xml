@@ -172,4 +172,16 @@
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
     <string name="lang_ar">العربية</string>
+    <string name="use_notifications">اقرأ الإشعارات بدلاً من ذلك</string>
+    <string name="notif_access_title">قراءة إشعارات المشتريات</string>
+    <string name="notif_access_body">يمكن لمصروف قراءة الإشعارات التي تظهرها رسائل بنكك وGoogle Wallet وتطبيقات البنوك. ينظر فقط إلى إشعارات المال، على هذا الهاتف.</string>
+    <string name="notif_access_steps">في الشاشة التالية ابحث عن مصروف وفعّله. إذا كان الخيار رمادياً، افتح معلومات التطبيق › ⋮ › السماح بالإعدادات المقيدة أولاً ثم حاول مجدداً.</string>
+    <string name="open_notif_settings">فتح إعدادات الوصول إلى الإشعارات</string>
+    <string name="notif_access_on">قراءة الإشعارات مفعّلة</string>
+    <string name="sec_sources">مصادر المشتريات</string>
+    <string name="src_sms">رسائل البنك</string>
+    <string name="src_notifications">الإشعارات</string>
+    <string name="status_on">مفعّل</string>
+    <string name="status_off">متوقف</string>
+    <string name="notif_only_new">الإشعارات تلتقط المشتريات الجديدة فقط من الآن. المشتريات السابقة تحتاج إذن الرسائل أو يمكن إضافتها يدوياً.</string>
 </resources>

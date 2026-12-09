@@ -45,6 +45,9 @@ interface MasroofDao {
     )
     suspend fun findSimilar(amount: Long, merchant: String, from: Long, to: Long): Txn?
 
+    @Query("SELECT * FROM transactions WHERE amountMinor = :amount AND time BETWEEN :from AND :to LIMIT 1")
+    suspend fun findSameAmount(amount: Long, from: Long, to: Long): Txn?
+
     @Query("UPDATE transactions SET categoryId = :categoryId WHERE merchant = :merchant AND categoryId IS NULL")
     suspend fun fillCategoryForMerchant(merchant: String, categoryId: Long)
 

@@ -28,6 +28,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,9 +91,14 @@ fun InkCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
 
 @Composable
 fun ProgressBar(fraction: Float, color: Color, track: Color, height: Int = 8) {
+    val anim = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(fraction) {
+        anim.animateTo(fraction.coerceIn(0f, 1f), androidx.compose.animation.core.tween(Motion.LONG, easing = Motion.Ease))
+    }
+    val animColor by androidx.compose.animation.animateColorAsState(color, label = "bar")
     Box(Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(50)).background(track)) {
         Box(
-            Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(height.dp).clip(RoundedCornerShape(50)).background(color)
+            Modifier.fillMaxWidth(anim.value).height(height.dp).clip(RoundedCornerShape(50)).background(animColor)
         )
     }
 }
@@ -105,23 +114,28 @@ fun Pill(text: String, bg: Color, fg: Color) {
 @Composable
 fun SelectChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) C.Ink else C.Card, label = "chipBg")
+    val fg by androidx.compose.animation.animateColorAsState(if (selected) C.Lime else C.Ink, label = "chipFg")
+    val line by androidx.compose.animation.animateColorAsState(if (selected) C.Ink else Color(0xFFDADDD5), label = "chipLine")
     Box(
-        Modifier.heightIn(min = 40.dp).clip(shape)
-            .background(if (selected) C.Ink else C.Card)
-            .border(1.dp, if (selected) C.Ink else Color(0xFFDADDD5), shape)
-            .clickable(onClick = onClick)
+        Modifier.pressable(onClick = onClick).heightIn(min = 40.dp).clip(shape)
+            .background(bg)
+            .border(1.dp, line, shape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, color = if (selected) C.Lime else C.Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(text, color = fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.97f else 1f, label = "btn")
     Button(
-        onClick = onClick, enabled = enabled,
-        modifier = modifier.fillMaxWidth().height(54.dp),
+        onClick = onClick, enabled = enabled, interactionSource = source,
+        modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }.fillMaxWidth().height(54.dp),
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(containerColor = C.Ink, contentColor = Color.White)
     ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }

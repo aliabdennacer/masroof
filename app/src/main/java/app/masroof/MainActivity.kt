@@ -1,6 +1,16 @@
 package app.masroof
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
+import app.masroof.ui.Motion
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -102,9 +112,13 @@ private fun Root(nav: NavHostController, start: String) {
 
     Scaffold(
         containerColor = C.Ground,
-        bottomBar = { if (showBar) BottomBar(nav, route) },
+        bottomBar = {
+            AnimatedVisibility(showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                BottomBar(nav, route)
+            }
+        },
         floatingActionButton = {
-            if (showBar) {
+            AnimatedVisibility(showBar, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 FloatingActionButton(
                     onClick = { nav.navigate(Routes.ADD) },
                     containerColor = C.Lime, contentColor = C.Ink, shape = RoundedCornerShape(20.dp)
@@ -113,7 +127,29 @@ private fun Root(nav: NavHostController, start: String) {
         },
     ) { inner ->
         Box(Modifier.padding(inner)) {
-            NavHost(nav, startDestination = start) {
+            NavHost(
+                nav, startDestination = start,
+                enterTransition = {
+                    if (isTabSwitch(initialState.destination.route, targetState.destination.route)) fadeIn(tween(Motion.SHORT))
+                    else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(Motion.MEDIUM, easing = Motion.Ease)) +
+                        fadeIn(tween(Motion.SHORT))
+                },
+                exitTransition = {
+                    if (isTabSwitch(initialState.destination.route, targetState.destination.route)) fadeOut(tween(Motion.SHORT))
+                    else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(Motion.MEDIUM, easing = Motion.Ease)) { it / 4 } +
+                        fadeOut(tween(Motion.SHORT))
+                },
+                popEnterTransition = {
+                    if (isTabSwitch(initialState.destination.route, targetState.destination.route)) fadeIn(tween(Motion.SHORT))
+                    else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(Motion.MEDIUM, easing = Motion.Ease)) { it / 4 } +
+                        fadeIn(tween(Motion.SHORT))
+                },
+                popExitTransition = {
+                    if (isTabSwitch(initialState.destination.route, targetState.destination.route)) fadeOut(tween(Motion.SHORT))
+                    else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(Motion.MEDIUM, easing = Motion.Ease)) +
+                        fadeOut(tween(Motion.SHORT))
+                },
+            ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(onDone = {
                         nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
@@ -138,6 +174,9 @@ private fun Root(nav: NavHostController, start: String) {
         }
     }
 }
+
+private fun isTabSwitch(from: String?, to: String?): Boolean =
+    tabs.any { it.route == from } && tabs.any { it.route == to }
 
 @Composable
 private fun BottomBar(nav: NavHostController, route: String?) {

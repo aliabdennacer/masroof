@@ -39,6 +39,7 @@ import androidx.navigation.NavHostController
 import app.masroof.R
 import app.masroof.data.Category
 import app.masroof.ui.CardBox
+import app.masroof.ui.appear
 import app.masroof.ui.Money
 import app.masroof.ui.ProgressBar
 import app.masroof.ui.TopBar
@@ -86,7 +87,7 @@ fun BudgetsScreen(nav: NavHostController) {
             cats.forEachIndexed { i, c ->
                 val s = byCat[c.id] ?: 0L
                 val hot = c.limitMinor > 0 && s >= c.limitMinor * 95 / 100
-                Column(Modifier.fillMaxWidth().clickable { editing = c }.padding(vertical = 12.dp)) {
+                Column(Modifier.fillMaxWidth().appear(i).clickable { editing = c }.padding(vertical = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(Color(c.color)))
                         Spacer(Modifier.width(10.dp))

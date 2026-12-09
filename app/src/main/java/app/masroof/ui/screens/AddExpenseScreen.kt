@@ -1,5 +1,6 @@
 package app.masroof.ui.screens
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -72,7 +73,14 @@ fun AddExpenseScreen(nav: NavHostController) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("QAR", fontSize = 20.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(amount, fontSize = 52.sp, fontWeight = FontWeight.SemiBold)
+                androidx.compose.animation.AnimatedContent(
+                    targetState = amount,
+                    transitionSpec = {
+                        (androidx.compose.animation.slideInVertically { it / 3 } + androidx.compose.animation.fadeIn()) togetherWith
+                            (androidx.compose.animation.slideOutVertically { -it / 3 } + androidx.compose.animation.fadeOut())
+                    },
+                    label = "amount",
+                ) { value -> Text(value, fontSize = 52.sp, fontWeight = FontWeight.SemiBold) }
             }
         }
         Row(

@@ -72,6 +72,7 @@ fun TransactionsScreen(nav: NavHostController) {
         }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
             items(groups, key = { it.first.toString() }) { (day, list) ->
+                Column(Modifier.animateItem()) {
                 Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 8.dp)) {
                     Text(dayLabel(day), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text("−" + app.masroof.ui.Money.plain(repo.spent(list)), fontSize = 13.sp, color = C.Muted)
@@ -84,6 +85,7 @@ fun TransactionsScreen(nav: NavHostController) {
                             onClick = { nav.navigate(Routes.txn(t.id)) }, showDivider = i < list.size - 1
                         )
                     }
+                }
                 }
             }
         }

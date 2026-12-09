@@ -45,6 +45,8 @@ import app.masroof.R
 import app.masroof.Routes
 import app.masroof.ui.CardBox
 import app.masroof.ui.InkCard
+import app.masroof.ui.AnimatedAmount
+import app.masroof.ui.appear
 import app.masroof.ui.Money
 import app.masroof.ui.Pill
 import app.masroof.ui.ProgressBar
@@ -103,7 +105,7 @@ fun HomeScreen(nav: NavHostController) {
         }
 
         // Safe to spend
-        InkCard(Modifier.padding(horizontal = 16.dp).padding(top = 14.dp)) {
+        InkCard(Modifier.padding(horizontal = 16.dp).padding(top = 14.dp).appear(0)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.safe_today), color = C.OnInkMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 if (prefs.budgetMinor > 0) {
@@ -115,7 +117,7 @@ fun HomeScreen(nav: NavHostController) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("QAR", color = C.OnInkMuted, fontSize = 18.sp, modifier = Modifier.padding(bottom = 8.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(Money.plain(safe, compact = true), color = if (over) C.WarnBright else C.Lime, fontSize = 56.sp, fontWeight = FontWeight.SemiBold)
+                    AnimatedAmount(safe, color = if (over) C.WarnBright else C.Lime, fontSize = 56.sp)
                 }
                 ProgressBar(
                     fraction = if (prefs.budgetMinor > 0) (left.toFloat() / prefs.budgetMinor) else 0f,
@@ -139,7 +141,11 @@ fun HomeScreen(nav: NavHostController) {
         }
 
         // Review queue
-        if (review.isNotEmpty()) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = review.isNotEmpty(),
+            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+        ) {
             Row(
                 Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
                     .background(C.Card).border(1.dp, C.Line, RoundedCornerShape(18.dp)).clickable { nav.navigate(Routes.REVIEW) }
@@ -171,13 +177,13 @@ fun HomeScreen(nav: NavHostController) {
                 Text(stringResource(R.string.no_purchases_body), color = C.Muted, fontSize = 13.sp)
             }
         } else {
-            CardBox(Modifier.padding(horizontal = 16.dp), padding = 14) {
+            CardBox(Modifier.padding(horizontal = 16.dp).appear(1), padding = 14) {
                 recent.forEachIndexed { i, t ->
                     val cat = cats.firstOrNull { it.id == t.categoryId }
-                    TxnRow(
+                    androidx.compose.runtime.key(t.id) { Box(Modifier.appear(i + 2)) { TxnRow(
                         cat.colorOr(), t.merchant, metaLine(t, cats), amountText(t), amountColor(t),
                         onClick = { nav.navigate(Routes.txn(t.id)) }, showDivider = i < recent.size - 1
-                    )
+                    ) } }
                 }
             }
         }

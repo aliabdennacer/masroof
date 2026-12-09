@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,7 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class Step { WELCOME, SMS, DENIED, SCANNING, FOUND, BUDGET }
+private enum class Step { WELCOME, SMS, DENIED, NOTIF, SCANNING, FOUND, BUDGET }
 
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
@@ -90,16 +91,28 @@ fun OnboardingScreen(onDone: () -> Unit) {
         if (hasSms()) startImport() else step = Step.DENIED
     }
 
-    Box(Modifier.fillMaxSize().background(if (step == Step.WELCOME) C.Ink else C.Ground)) {
-        when (step) {
+    val bg by androidx.compose.animation.animateColorAsState(if (step == Step.WELCOME) C.Ink else C.Ground, label = "bg")
+    Box(Modifier.fillMaxSize().background(bg)) {
+        androidx.compose.animation.AnimatedContent(
+            targetState = step,
+            transitionSpec = {
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(app.masroof.ui.Motion.MEDIUM)) +
+                    androidx.compose.animation.slideInHorizontally { it / 6 }) togetherWith
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(app.masroof.ui.Motion.SHORT))
+            },
+            label = "step",
+        ) { current ->
+        when (current) {
             Step.WELCOME -> Welcome(onNext = { step = Step.SMS })
             Step.SMS -> SmsStep(
                 onAllow = {
                     if (hasSms()) startImport()
                     else smsLauncher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
                 },
-                onSkip = { step = Step.BUDGET }
+                onSkip = { step = Step.BUDGET },
+                onNotifications = { step = Step.NOTIF }
             )
+            Step.NOTIF -> NotificationStep(onDone = { step = Step.BUDGET }, onSkip = { step = Step.BUDGET })
             Step.DENIED -> DeniedStep(
                 onOpenSettings = {
                     context.startActivity(
@@ -108,7 +121,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     )
                 },
                 onRetry = { if (hasSms()) startImport() else smsLauncher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS)) },
-                onSkip = { step = Step.BUDGET }
+                onSkip = { step = Step.BUDGET },
+                onNotifications = { step = Step.NOTIF }
             )
             Step.SCANNING -> Column(
                 Modifier.fillMaxSize().padding(24.dp),
@@ -120,6 +134,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             }
             Step.FOUND -> FoundStep(summary, onNext = { step = Step.BUDGET })
             Step.BUDGET -> SetupBudgetScreen(onDone = onDone, showBack = false, onBack = {})
+        }
         }
     }
 }
@@ -174,7 +189,7 @@ private fun LangCard(text: String, selected: Boolean, modifier: Modifier, onClic
 }
 
 @Composable
-private fun SmsStep(onAllow: () -> Unit, onSkip: () -> Unit) {
+private fun SmsStep(onAllow: () -> Unit, onSkip: () -> Unit, onNotifications: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         InkCard {
             Text("QNB: Purchase of QAR 48.50 at TALABAT…", color = Color(0xFFD6DAD5), fontSize = 13.sp)
@@ -204,12 +219,13 @@ private fun SmsStep(onAllow: () -> Unit, onSkip: () -> Unit) {
         Spacer(Modifier.height(28.dp))
         PrimaryButton(stringResource(R.string.allow_sms), onAllow)
         Spacer(Modifier.height(8.dp))
+        SecondaryButton(stringResource(R.string.use_notifications), onNotifications)
         SecondaryButton(stringResource(R.string.manual_instead), onSkip)
     }
 }
 
 @Composable
-private fun DeniedStep(onOpenSettings: () -> Unit, onRetry: () -> Unit, onSkip: () -> Unit) {
+private fun DeniedStep(onOpenSettings: () -> Unit, onRetry: () -> Unit, onSkip: () -> Unit, onNotifications: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         Text(stringResource(R.string.sms_denied_title), style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(8.dp))
@@ -230,7 +246,54 @@ private fun DeniedStep(onOpenSettings: () -> Unit, onRetry: () -> Unit, onSkip: 
         PrimaryButton(stringResource(R.string.open_settings), onOpenSettings)
         Spacer(Modifier.height(8.dp))
         SecondaryButton(stringResource(R.string.try_again), onRetry)
+        SecondaryButton(stringResource(R.string.use_notifications), onNotifications)
         SecondaryButton(stringResource(R.string.continue_without_sms), onSkip)
+    }
+}
+
+/** Notification access: works even when SMS access is blocked. */
+@Composable
+fun NotificationStep(onDone: () -> Unit, onSkip: () -> Unit) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(app.masroof.sms.NotificationReader.isEnabled(context)) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        enabled = app.masroof.sms.NotificationReader.isEnabled(context)
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Text(stringResource(R.string.notif_access_title), style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.notif_access_body), color = C.Muted)
+        Spacer(Modifier.height(16.dp))
+        CardBox {
+            Text(stringResource(R.string.notif_access_steps), fontSize = 14.sp, lineHeight = 20.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.notif_only_new), fontSize = 13.sp, color = C.Muted)
+        Spacer(Modifier.height(24.dp))
+        if (enabled) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.LimeSoft).padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = C.LimeInk)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.notif_access_on), color = C.LimeInk, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton(stringResource(R.string.continue_), onDone)
+        } else {
+            PrimaryButton(stringResource(R.string.open_notif_settings), onClick = {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+            Spacer(Modifier.height(8.dp))
+            SecondaryButton(stringResource(R.string.open_settings), onClick = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            })
+            SecondaryButton(stringResource(R.string.continue_without_sms), onSkip)
+        }
     }
 }
 

@@ -62,7 +62,7 @@ fun ReviewScreen(nav: NavHostController) {
             }
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(queue, key = { it.id }) { t -> ReviewCard(t, cats, repo) }
+                items(queue, key = { it.id }) { t -> Column(Modifier.animateItem()) { ReviewCard(t, cats, repo) } }
             }
         }
     }
