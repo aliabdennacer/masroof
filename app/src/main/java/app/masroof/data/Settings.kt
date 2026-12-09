@@ -64,7 +64,7 @@ data class Prefs(
     val warnAt: Int get() = when (style) { 0 -> 70; 1 -> 80; else -> 0 }
 
     companion object {
-        const val DEFAULT_HOME = "safe,accounts,review,today,budgets,goal,recent"
+        const val DEFAULT_HOME = "balance:f:auto,accounts:f:,review:f:,spent:h:today,count:h:today,budgets:f:,goal:f:,recent:f:6"
     }
 }
 

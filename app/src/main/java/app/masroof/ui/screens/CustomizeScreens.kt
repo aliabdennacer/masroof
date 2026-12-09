@@ -245,47 +245,6 @@ fun CategoryEditScreen(nav: NavHostController, id: Long) {
     }
 }
 
-// ---------------- Customise Home ----------------
-
-@Composable
-fun HomeCardsScreen(nav: NavHostController) {
-    val repo = rememberRepo()
-    val prefs by repo.settings.prefs.collectAsState()
-    val known = listOf("safe", "accounts", "review", "today", "budgets", "goal", "recent")
-    val items = remember {
-        mutableStateListOf<Pair<String, Boolean>>().apply {
-            val saved = prefs.homeCards.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { it.removePrefix("-") to !it.startsWith("-") }
-            addAll(saved.filter { it.first in known })
-            known.filter { k -> saved.none { it.first == k } }.forEach { add(it to false) }
-        }
-    }
-    fun save() = repo.settings.update { p -> p.copy(homeCards = items.joinToString(",") { (k, on) -> if (on) k else "-$k" }) }
-    val labels = mapOf(
-        "safe" to R.string.card_safe, "accounts" to R.string.card_accounts, "review" to R.string.card_review, "today" to R.string.card_today,
-        "budgets" to R.string.card_budgets, "goal" to R.string.card_goal, "recent" to R.string.card_recent,
-    )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        TopBar(stringResource(R.string.customise_home), onBack = { nav.popBackStack() })
-        Text(stringResource(R.string.customise_home_body), color = C.Muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp))
-        CardBox(Modifier.padding(16.dp)) {
-            items.forEachIndexed { i, (k, on) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(labels[k] ?: R.string.card_safe), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { if (i > 0) { val x = items.removeAt(i); items.add(i - 1, x); save() } }, enabled = i > 0) {
-                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.move_up))
-                    }
-                    IconButton(onClick = { if (i < items.size - 1) { val x = items.removeAt(i); items.add(i + 1, x); save() } }, enabled = i < items.size - 1) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.move_down))
-                    }
-                    Switch(checked = on, onCheckedChange = { v -> items[i] = k to v; save() },
-                        colors = SwitchDefaults.colors(checkedTrackColor = C.SwitchTrack, checkedThumbColor = C.SwitchThumb))
-                }
-                if (i < items.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Divider))
-            }
-        }
-    }
-}
-
 // ---------------- Smart rules ----------------
 
 @Composable

@@ -15,7 +15,7 @@ import app.masroof.R
 import app.masroof.ui.Money
 import kotlinx.coroutines.launch
 
-/** Home-screen widget: safe to spend today, plus a quick "+" to add cash. */
+/** Home-screen widget: budget left or spent so far, plus a quick "+" to add cash. */
 class MasroofWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         refresh(context)
@@ -33,12 +33,16 @@ class MasroofWidget : AppWidgetProvider() {
                 val cycle = repo.cycle()
                 val spent = repo.spent(repo.dao.txnsBetweenNow(cycle.startMillis, cycle.endMillis))
                 val budget = repo.effectiveBudget()
-                val safe = if (budget > 0) maxOf(0, (budget - spent) / cycle.daysLeft()) else null
+                // Same choice as the main Home widget: budget left (counting down) or spent so far (counting up).
+                val mode = app.masroof.ui.screens.Tiles.parse(prefs.homeCards).firstOrNull { it.type == "balance" }?.param ?: "auto"
+                val showLeft = budget > 0 && mode != "spent"
+                val value = if (showLeft) maxOf(0L, budget - spent) else spent
                 val views = RemoteViews(context.packageName, R.layout.widget_safe)
-                views.setTextViewText(R.id.widget_amount, if (prefs.hideAmounts || safe == null) "• • •" else Money.plain(safe, compact = true))
+                views.setTextViewText(R.id.widget_label, context.getString(if (showLeft) R.string.bal_left else R.string.bal_spent))
+                views.setTextViewText(R.id.widget_amount, if (prefs.hideAmounts) "• • •" else Money.plain(value, compact = true))
                 views.setTextViewText(
                     R.id.widget_sub,
-                    "${prefs.currency} · " + context.getString(R.string.days_to_payday, cycle.daysLeft().toInt())
+                    "${prefs.currency} · " + context.getString(R.string.days_left, cycle.daysLeft().toInt())
                 )
                 views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(
                     context, 10, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

@@ -143,7 +143,7 @@ object Notifier {
         val tomorrow = if (prefs.budgetMinor > 0) maxOf(0, left / maxOf(1, cycle.daysLeft() - 1)) else null
         val text = buildList {
             add(context.getString(R.string.summary_spent, Money.format(spentToday)))
-            if (tomorrow != null) add(context.getString(R.string.summary_tomorrow, Money.format(tomorrow)))
+            if (tomorrow != null) add(context.getString(R.string.summary_left, Money.format(maxOf(0L, left))))
         }.joinToString(" · ")
         val n = NotificationCompat.Builder(context, CH_SUMMARY)
             .setSmallIcon(R.drawable.ic_launcher_foreground)

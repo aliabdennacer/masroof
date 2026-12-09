@@ -89,21 +89,19 @@ fun HomeScreen(nav: NavHostController) {
     val arabic = isArabic()
     val hidden = cats.filter { it.hidden }.map { it.id }.toSet()
 
+    val bills by remember { repo.dao.bills() }.collectAsState(initial = emptyList())
+
     val budget = repo.effectiveBudget()
     val spent = repo.spent(txns)
     val left = budget - spent
-    val daysLeft = cycle.daysLeft()
-    val safe = if (budget > 0) maxOf(0L, left / daysLeft) else null
     val over = budget > 0 && left < 0
-
-    val cards = prefs.homeCards.split(',').map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("-") }
+    val tiles = remember(prefs.homeCards) { Tiles.parse(prefs.homeCards) }
+    val data = HomeData(repo, prefs, cycle, txns, recentAll, cats, goals, bills, budget)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         Header(nav, arabic, review.size)
-        var index = 0
-        cards.forEach { card ->
-            val i = index++
-            when (card) {
+        HomeTiles(tiles, data, nav) { t, i ->
+            when (t.type) {
                 "accounts" -> if (accounts.count { it.enabled && it.parsedCount > 0 } > 1) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 14.dp).appear(i),
@@ -115,29 +113,22 @@ fun HomeScreen(nav: NavHostController) {
                         }
                     }
                 }
-                "safe" -> SafeCard(nav, i, budget, safe, left, over, daysLeft.toInt())
+                "balance" -> BalanceTile(t, data, nav, compact = false, index = i)
                 "review" -> AnimatedVisibility(
                     visible = review.isNotEmpty(),
                     enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut(),
                 ) { ReviewBanner(review.size) { nav.navigate(Routes.REVIEW) } }
-                "today" -> TodayCard(i, txns)
                 "budgets" -> BudgetsCard(nav, i, cats, txns)
-                "goal" -> goals.firstOrNull()?.let { g ->
-                    CardBox(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).appear(i).pressable { nav.navigate(Routes.GOALS) }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconTile(g.icon, C.Ink, 36)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(g.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Text("${Money.plain(g.savedMinor, true)} / ${Money.plain(g.targetMinor, true)}", fontSize = 12.sp, color = C.Muted)
-                            }
-                            Text("${if (g.targetMinor > 0) g.savedMinor * 100 / g.targetMinor else 0}%", fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        ProgressBar(if (g.targetMinor > 0) g.savedMinor.toFloat() / g.targetMinor else 0f, C.Ink, C.Divider, 6)
-                    }
-                }
-                "recent" -> RecentList(nav, i, recentAll.filter { (bank == null || it.sender == bank) && it.categoryId !in hidden }.take(6), cats)
+                "goal" -> GoalTile(goals.firstOrNull { it.id.toString() == t.param } ?: goals.firstOrNull(), nav, compact = false, index = i)
+                "bills" -> BillsTile(data, nav, i)
+                "chart" -> ChartTile(data, nav, i)
+                "merchants" -> MerchantsTile(data, nav, i)
+                "quick" -> QuickTile(nav, i)
+                "recent" -> RecentList(
+                    nav, i,
+                    recentAll.filter { (bank == null || it.sender == bank) && it.categoryId !in hidden }.take(t.param.toIntOrNull() ?: 6),
+                    cats
+                )
             }
         }
         if (over) OverBudgetPlan(-left)
@@ -185,41 +176,6 @@ fun RoundButton(onClick: () -> Unit, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SafeCard(nav: NavHostController, i: Int, budget: Long, safe: Long?, left: Long, over: Boolean, daysLeft: Int) {
-    InkCard(Modifier.padding(horizontal = 16.dp).padding(top = 14.dp).appear(i)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.safe_today), color = C.OnInkMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            if (budget > 0) {
-                if (over) Pill(stringResource(R.string.over_budget), C.WarnBright, C.OnAccent)
-                else Pill(stringResource(R.string.on_track), C.Lime, C.OnAccent)
-            }
-        }
-        if (safe != null) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(Money.defaultCurrency, color = C.OnInkMuted, fontSize = 18.sp, modifier = Modifier.padding(bottom = 10.dp))
-                Spacer(Modifier.width(8.dp))
-                AnimatedAmount(safe, color = if (over) C.WarnBright else C.Lime, fontSize = 56.sp)
-            }
-            ProgressBar(if (budget > 0) left.toFloat() / budget else 0f, if (over) C.WarnBright else C.Lime, C.Track)
-            Row {
-                Text(
-                    if (over) stringResource(R.string.over_by, Money.format(-left))
-                    else stringResource(R.string.left_of, Money.format(left), Money.plain(budget, true)),
-                    color = C.OnInkMuted, fontSize = 13.sp, modifier = Modifier.weight(1f)
-                )
-                Text(stringResource(R.string.days_to_payday, daysLeft), color = C.OnInkMuted, fontSize = 13.sp)
-            }
-        } else {
-            Text("— —", color = Color(0xFF3A403C), fontSize = 56.sp, fontWeight = FontWeight.SemiBold, fontFamily = Fonts.Display)
-            Text(
-                stringResource(R.string.set_budget_prompt), color = Color(0xFFD6DAD5), fontSize = 14.sp,
-                modifier = Modifier.pressable { nav.navigate(Routes.SETUP) }
-            )
-        }
-    }
-}
-
-@Composable
 private fun ReviewBanner(count: Int, onClick: () -> Unit) {
     Row(
         Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
@@ -235,23 +191,6 @@ private fun ReviewBanner(count: Int, onClick: () -> Unit) {
             Text(stringResource(R.string.review_banner_sub), fontSize = 12.sp, color = C.Muted)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = C.Muted)
-    }
-}
-
-@Composable
-private fun TodayCard(i: Int, txns: List<Txn>) {
-    val today = LocalDate.now()
-    val spentToday = app.masroof.data.spentOf(txns.filter { Repository.dayOf(it.time) == today })
-    val count = txns.count { Repository.dayOf(it.time) == today && it.kind == app.masroof.data.TxnKind.EXPENSE }
-    Row(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).appear(i), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        CardBox(Modifier.weight(1f)) {
-            Text(stringResource(R.string.spent_today), fontSize = 12.sp, color = C.Muted)
-            Text(Money.plain(spentToday, true), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, fontFamily = Fonts.Display)
-        }
-        CardBox(Modifier.weight(1f)) {
-            Text(stringResource(R.string.purchases_today), fontSize = 12.sp, color = C.Muted)
-            Text("$count", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, fontFamily = Fonts.Display)
-        }
     }
 }
 
