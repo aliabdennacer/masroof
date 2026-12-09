@@ -102,7 +102,7 @@ fun TemplatesScreen(nav: NavHostController) {
             CardBox(Modifier.padding(bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Pill(kindLabel(t.kind), C.LimeSoft, C.LimeInk)
+                        Pill(tplKindLabel(t.kind), C.LimeSoft, C.LimeInk)
                         Pill(if (t.sender == ANY_SENDER) stringResource(R.string.tpl_any_app) else Repository.prettySender(t.sender), C.Ground, C.Muted)
                     }
                     IconButton(onClick = { deleting = t }) {
@@ -133,7 +133,7 @@ fun TemplatesScreen(nav: NavHostController) {
 }
 
 @Composable
-private fun kindLabel(k: TxnKind): String = stringResource(
+private fun tplKindLabel(k: TxnKind): String = stringResource(
     when (k) {
         TxnKind.INCOME -> R.string.type_income
         TxnKind.REFUND -> R.string.type_refund
