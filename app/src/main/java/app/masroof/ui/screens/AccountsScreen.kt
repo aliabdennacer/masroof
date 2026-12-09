@@ -1,5 +1,7 @@
 package app.masroof.ui.screens
 
+import androidx.compose.material.icons.outlined.Delete
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,8 +49,11 @@ import kotlinx.coroutines.launch
 fun AccountsScreen(nav: NavHostController) {
     val repo = rememberRepo()
     val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val accounts by remember { repo.dao.accounts() }.collectAsState(initial = emptyList())
     val prefs by repo.settings.prefs.collectAsState()
+    val openRow = remember { androidx.compose.runtime.mutableStateOf<Any?>(null) }
+    var deleting by remember { androidx.compose.runtime.mutableStateOf<app.masroof.data.Account?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         TopBar(stringResource(R.string.accounts_title), onBack = { nav.popBackStack() })
@@ -56,6 +61,15 @@ fun AccountsScreen(nav: NavHostController) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (accounts.isEmpty()) Text(stringResource(R.string.no_accounts), color = C.Muted)
             accounts.forEach { a ->
+                app.masroof.ui.SwipeRow(
+                    rowKey = a.sender, openKey = openRow,
+                    left = app.masroof.ui.SwipeAction(
+                        stringResource(R.string.sw_delete), androidx.compose.material.icons.Icons.Outlined.Delete, C.Warn, C.OnPrimary
+                    ) { deleting = a },
+                    right = null,
+                    corner = 20.dp,
+                    contentBackground = C.Card,
+                ) {
                 CardBox {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -89,7 +103,9 @@ fun AccountsScreen(nav: NavHostController) {
                         }
                     }
                 }
+                }
             }
+            if (accounts.isNotEmpty()) Text(stringResource(R.string.acc_swipe_hint), fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(start = 4.dp))
             var adding by remember { androidx.compose.runtime.mutableStateOf(false) }
             app.masroof.ui.SecondaryButton("+ " + stringResource(R.string.add_cash_account), onClick = { adding = true })
             if (adding) {
@@ -114,5 +130,38 @@ fun AccountsScreen(nav: NavHostController) {
                 }
             }
         }
+    }
+    deleting?.let { a ->
+        var withPurchases by remember(a.sender) { androidx.compose.runtime.mutableStateOf(false) }
+        var count by remember(a.sender) { androidx.compose.runtime.mutableIntStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(a.sender) { count = repo.dao.countTxnsFor(a.sender) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.acc_delete_q, a.displayName)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(if (a.kind == "BANK") R.string.acc_delete_body_bank else R.string.acc_delete_body))
+                    if (count > 0) Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { withPurchases = !withPurchases },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        androidx.compose.material3.Checkbox(withPurchases, { withPurchases = it })
+                        Text(stringResource(R.string.acc_delete_purchases, count))
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val w = withPurchases
+                    scope.launch {
+                        repo.deleteAccount(a.sender, w)
+                        app.masroof.widget.MasroofWidget.refresh(ctx)
+                    }
+                    openRow.value = null
+                    deleting = null
+                }) { Text(stringResource(R.string.sw_delete), color = C.Warn) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }

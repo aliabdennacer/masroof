@@ -107,6 +107,22 @@ interface MasroofDao {
     @Query("DELETE FROM templates WHERE id = :id")
     suspend fun deleteTemplate(id: Long)
 
+    // Deleting an account
+    @Query("DELETE FROM accounts WHERE sender = :sender")
+    suspend fun deleteAccount(sender: String)
+
+    @Query("DELETE FROM templates WHERE sender = :sender")
+    suspend fun deleteTemplatesFor(sender: String)
+
+    @Query("DELETE FROM unread_sms WHERE sender = :sender")
+    suspend fun deleteUnreadFor(sender: String)
+
+    @Query("DELETE FROM transactions WHERE sender = :sender")
+    suspend fun deleteTxnsFor(sender: String)
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE sender = :sender")
+    suspend fun countTxnsFor(sender: String): Int
+
     @Query("SELECT * FROM unread_sms ORDER BY time DESC LIMIT 30")
     suspend fun recentUnread(): List<UnreadSms>
 

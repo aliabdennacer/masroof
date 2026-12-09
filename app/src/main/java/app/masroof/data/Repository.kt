@@ -289,6 +289,14 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         }
     }
 
+    /** Removes an account, its learned formats and unread messages; purchases only if asked. */
+    suspend fun deleteAccount(sender: String, withPurchases: Boolean) {
+        if (withPurchases) dao.deleteTxnsFor(sender)
+        dao.deleteTemplatesFor(sender)
+        dao.deleteUnreadFor(sender)
+        dao.deleteAccount(sender)
+    }
+
     suspend fun setKind(txn: Txn, kind: TxnKind) =
         dao.updateTxn(txn.copy(kind = kind, needsReview = false, reviewReason = null))
 

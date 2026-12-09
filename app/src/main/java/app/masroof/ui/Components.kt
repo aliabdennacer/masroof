@@ -259,6 +259,8 @@ fun SwipeRow(
     left: SwipeAction?,
     right: SwipeAction?,
     fullSwipe: Boolean = false,
+    corner: androidx.compose.ui.unit.Dp = 14.dp,
+    contentBackground: Color = C.Card,
     content: @Composable () -> Unit,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -283,7 +285,7 @@ fun SwipeRow(
     }
 
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(corner))
             .onSizeChanged { width = it.width }
     ) {
         val v = offset.value
@@ -299,7 +301,7 @@ fun SwipeRow(
         Box(
             Modifier.fillMaxWidth()
                 .absoluteOffset { androidx.compose.ui.unit.IntOffset(offset.value.toInt(), 0) }
-                .background(C.Card)
+                .background(contentBackground, RoundedCornerShape(corner))
                 .pointerInput(left != null, right != null, fullSwipe, width) {
                     detectHorizontalDragGestures(
                         onDragStart = { openKey.value = rowKey },

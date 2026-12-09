@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.6.1</string>
+    <string name="about">Open source · version 0.6.2</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -594,4 +594,9 @@
     <string name="sw_right">Swipe right</string>
     <string name="sw_full">Full swipe acts at once</string>
     <string name="sw_full_sub">Swipe all the way across to run the action without tapping the button.</string>
+    <string name="acc_swipe_hint">Swipe an account left to delete it.</string>
+    <string name="acc_delete_q">Delete %1$s?</string>
+    <string name="acc_delete_body_bank">Its learned message formats go too. If this bank sends a new purchase message, it will show up here again. To stop tracking it, turn it off instead.</string>
+    <string name="acc_delete_body">This account will be removed from Masroof.</string>
+    <string name="acc_delete_purchases">Also delete its %1$d purchases</string>
 </resources>
