@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.4</string>
+    <string name="about">Open source · version 0.4.1</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -449,4 +449,23 @@
     <string name="zakat_title">Zakat</string>
     <string name="zakatable_total">Zakatable total</string>
     <string name="ask_title">Ask your money</string>
+    <string name="pay_title">Payment apps</string>
+    <string name="pay_body">Masroof reads the notification your phone shows after you tap to pay, so the purchase is added on its own.</string>
+    <string name="pay_reader">Notification reading</string>
+    <string name="pay_turn_on">Turn on notification access</string>
+    <string name="pay_reconnect">Reconnect the reader</string>
+    <string name="pay_supported">Supported</string>
+    <string name="pay_installed">Installed</string>
+    <string name="pay_not_installed">Not installed</string>
+    <string name="pay_iphone_only">iPhone only</string>
+    <string name="pay_google_tip">In Google Wallet, open your profile › Notifications and turn on purchase notifications. If the amount isn\'t shown there, your bank\'s SMS or app still adds the purchase.</string>
+    <string name="pay_samsung_tip">In Samsung Wallet, open Menu › Settings › Notifications and turn on payment notifications.</string>
+    <string name="pay_apple_tip">Apple Pay only runs on iPhone, and iPhones don\'t let any app read notifications. Masroof is an Android app, so it can\'t read Apple Pay.</string>
+    <string name="pay_open_settings">Open its notification settings</string>
+    <string name="pay_recent">Recently seen from payment and bank apps</string>
+    <string name="pay_recent_empty">Nothing yet. Pay with your phone once and come back here to see what Masroof read.</string>
+    <string name="pay_o_added">Added</string>
+    <string name="pay_o_no_amount">No amount in the notification</string>
+    <string name="pay_o_skipped">Skipped (already added or ignored)</string>
+    <string name="pay_clear">Clear this list</string>
 </resources>

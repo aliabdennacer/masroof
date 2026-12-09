@@ -73,6 +73,7 @@ fun SettingsScreen(nav: NavHostController) {
             NavRow(stringResource(R.string.src_notifications), stringResource(if (notifOn) R.string.status_on else R.string.status_off), {
                 context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
+            NavRow(stringResource(R.string.pay_title), null, { nav.navigate(Routes.PAYMENT_APPS) })
             NavRow(stringResource(R.string.banks), "${accounts.size}", { nav.navigate(Routes.ACCOUNTS) }, showDivider = false)
         }
 

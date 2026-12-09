@@ -167,7 +167,7 @@
     <string name="language">اللغة</string>
     <string name="rescan">اقرأ الرسائل مجدداً</string>
     <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
-    <string name="about">مفتوح المصدر · الإصدار 0.4</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.4.1</string>
     <string name="payday_value">يوم %1$d</string>
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
@@ -449,4 +449,23 @@
     <string name="zakat_title">الزكاة</string>
     <string name="zakatable_total">المجموع الخاضع للزكاة</string>
     <string name="ask_title">اسأل عن مالك</string>
+    <string name="pay_title">تطبيقات الدفع</string>
+    <string name="pay_body">يقرأ مصروف الإشعار الذي يظهر بعد الدفع بالهاتف، فتُضاف العملية تلقائياً.</string>
+    <string name="pay_reader">قراءة الإشعارات</string>
+    <string name="pay_turn_on">تفعيل الوصول للإشعارات</string>
+    <string name="pay_reconnect">إعادة توصيل القارئ</string>
+    <string name="pay_supported">المدعومة</string>
+    <string name="pay_installed">مثبّت</string>
+    <string name="pay_not_installed">غير مثبّت</string>
+    <string name="pay_iphone_only">آيفون فقط</string>
+    <string name="pay_google_tip">في Google Wallet، افتح ملفك الشخصي › الإشعارات وفعّل إشعارات المشتريات. إن لم يظهر المبلغ هناك، تضيف رسالة البنك أو تطبيقه العملية.</string>
+    <string name="pay_samsung_tip">في Samsung Wallet، افتح القائمة › الإعدادات › الإشعارات وفعّل إشعارات الدفع.</string>
+    <string name="pay_apple_tip">Apple Pay يعمل على آيفون فقط، وآيفون لا يسمح لأي تطبيق بقراءة الإشعارات. مصروف تطبيق أندرويد، لذلك لا يستطيع قراءة Apple Pay.</string>
+    <string name="pay_open_settings">فتح إعدادات إشعاراته</string>
+    <string name="pay_recent">آخر ما وصل من تطبيقات الدفع والبنوك</string>
+    <string name="pay_recent_empty">لا شيء بعد. ادفع بهاتفك مرة واحدة ثم عد إلى هنا لترى ما قرأه مصروف.</string>
+    <string name="pay_o_added">أُضيفت</string>
+    <string name="pay_o_no_amount">لا يوجد مبلغ في الإشعار</string>
+    <string name="pay_o_skipped">تم تجاوزه (مضاف مسبقاً أو متجاهل)</string>
+    <string name="pay_clear">مسح القائمة</string>
 </resources>

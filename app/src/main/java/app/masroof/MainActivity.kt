@@ -110,6 +110,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStart() {
+        // Android sometimes stops the notification reader after an app update; nudge it back.
+        if (app.masroof.sms.NotificationReader.isEnabled(this) && !app.masroof.sms.NotificationReader.connected) {
+            app.masroof.sms.NotificationReader.rebind(this)
+        }
         super.onStart()
         val repo = (application as MasroofApp).repo
         // Lock again after 30 seconds away.
@@ -191,6 +195,7 @@ object Routes {
     const val ZAKAT = "zakat"
     const val HOUSEHOLD = "household"
     const val BACKUP = "backup"
+    const val PAYMENT_APPS = "paymentApps"
     const val HOME_CARDS = "homeCards"
     const val SMART_RULES = "smartRules"
     const val RULE_EDIT = "rule/{id}"
@@ -290,6 +295,7 @@ private fun Root(nav: NavHostController, start: String) {
                     composable(Routes.ZAKAT) { ZakatScreen(nav) }
                     composable(Routes.HOUSEHOLD) { HouseholdScreen(nav) }
                     composable(Routes.BACKUP) { BackupScreen(nav) }
+                    composable(Routes.PAYMENT_APPS) { app.masroof.ui.screens.PaymentAppsScreen(nav) }
                     composable(Routes.HOME_CARDS) { HomeCardsScreen(nav) }
                     composable(Routes.SMART_RULES) { SmartRulesScreen(nav) }
                     composable(Routes.RULE_EDIT, arguments = id) { RuleEditScreen(nav, it.arguments?.getLong("id") ?: 0L) }

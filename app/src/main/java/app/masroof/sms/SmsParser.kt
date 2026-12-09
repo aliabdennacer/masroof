@@ -22,7 +22,7 @@ data class Parsed(
 object SmsParser {
 
     private const val CURRENCIES =
-        "QAR|QR|QRS|USD|EUR|GBP|AED|SAR|KWD|BHD|OMR|MAD|EGP|INR|TRY|JOD|ر\\.ق|ريال"
+        "QAR|QR|QRS|USD|EUR|GBP|AED|SAR|KWD|BHD|OMR|MAD|EGP|INR|TRY|JOD|DH|DHS|US\\$|\\$|€|£|₹|ر\\.ق|ر\\.س|د\\.إ|د\\.ك|د\\.ب|ر\\.ع|د\\.م|ريال|درهم|دينار"
     private const val NUMBER = "[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]{1,3})?|[0-9]+(?:\\.[0-9]{1,3})?"
 
     private val amountBefore = Regex("(?i)(?<![A-Z])($CURRENCIES)\\.?\\s?($NUMBER)")
@@ -49,10 +49,34 @@ object SmsParser {
         "(?i)(?:ending(?: with| in)?|ends with|card(?: no\\.?| number| #)?|a/c|acct|account|x{2,}|\\*{2,}|منتهية ب|رقم)\\s*:?\\s*[xX*]*(\\d{4})\\b"
     )
 
-    fun isLikelyFinancial(body: String): Boolean =
-        !otp.containsMatchIn(body) && (amountBefore.containsMatchIn(body) || amountAfter.containsMatchIn(body))
+    /**
+     * Makes payment-app text readable: Arabic digits, the Arabic decimal mark,
+     * no-break spaces (Google Wallet uses them between currency and amount),
+     * invisible direction marks and comma decimals like "25,00 €".
+     */
+    fun normalize(raw: String): String {
+        val sb = StringBuilder(raw.length)
+        for (ch in raw) {
+            when (ch) {
+                in '\u0660'..'\u0669' -> sb.append('0' + (ch - '\u0660'))
+                in '\u06F0'..'\u06F9' -> sb.append('0' + (ch - '\u06F0'))
+                '\u066B' -> sb.append('.')
+                '\u066C' -> sb.append(',')
+                '\u00A0', '\u202F', '\u2007', '\u2009' -> sb.append(' ')
+                '\u200E', '\u200F', '\u061C', '\u2066', '\u2067', '\u2068', '\u2069', '\u202A', '\u202B', '\u202C' -> {}
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString().replace(commaDecimal, "$1.$2")
+    }
+    private val commaDecimal = Regex("(?<![0-9,])([0-9]{1,6}),([0-9]{2})(?![0-9])")
 
-    fun parse(body: String, templates: List<BankTemplate>): Parsed? {
+    fun isLikelyFinancial(raw: String): Boolean = normalize(raw).let { body ->
+        !otp.containsMatchIn(body) && (amountBefore.containsMatchIn(body) || amountAfter.containsMatchIn(body))
+    }
+
+    fun parse(raw: String, templates: List<BankTemplate>): Parsed? {
+        val body = normalize(raw)
         if (otp.containsMatchIn(body)) return null
         for (t in templates) fromTemplate(body, t)?.let { return it }
         return heuristic(body)
@@ -90,7 +114,8 @@ object SmsParser {
     }
 
     /** The first amount that is not a balance or limit. */
-    fun firstAmount(body: String): Pair<Long, String>? {
+    fun firstAmount(raw: String): Pair<Long, String>? {
+        val body = normalize(raw)
         val hits = buildList {
             amountBefore.findAll(body).forEach { add(Triple(it.range.first, it.groupValues[2], it.groupValues[1])) }
             amountAfter.findAll(body).forEach { add(Triple(it.range.first, it.groupValues[1], it.groupValues[2])) }
@@ -111,6 +136,16 @@ object SmsParser {
 
     private fun normalizeCurrency(c: String): String = when (c.uppercase().trimEnd('.')) {
         "QR", "QRS", "ر.ق", "ريال" -> "QAR"
+        "$", "US$" -> "USD"
+        "€" -> "EUR"
+        "£" -> "GBP"
+        "₹" -> "INR"
+        "ر.س" -> "SAR"
+        "د.إ", "درهم" -> "AED"
+        "د.ك", "دينار" -> "KWD"
+        "د.ب" -> "BHD"
+        "ر.ع" -> "OMR"
+        "د.م", "DH", "DHS" -> "MAD"
         else -> c.uppercase()
     }
 
