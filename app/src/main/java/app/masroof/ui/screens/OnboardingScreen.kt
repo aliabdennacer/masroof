@@ -103,7 +103,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             label = "step",
         ) { current ->
         when (current) {
-            Step.WELCOME -> Welcome(onNext = { step = Step.SMS })
+            Step.WELCOME -> Welcome(onNext = { step = Step.NOTIF })
             Step.SMS -> SmsStep(
                 onAllow = {
                     if (hasSms()) startImport()
@@ -292,7 +292,7 @@ fun NotificationStep(onDone: () -> Unit, onSkip: () -> Unit) {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             })
-            SecondaryButton(stringResource(R.string.continue_without_sms), onSkip)
+            SecondaryButton(stringResource(R.string.manual_instead), onSkip)
         }
     }
 }

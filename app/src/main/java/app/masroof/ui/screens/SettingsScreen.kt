@@ -60,13 +60,6 @@ fun SettingsScreen(nav: NavHostController) {
         }
         SectionLabel(stringResource(R.string.sec_sources))
         CardBox(padding = 14) {
-            NavRow(stringResource(R.string.src_sms), stringResource(if (smsOn) R.string.status_on else R.string.status_off), {
-                context.startActivity(
-                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        android.net.Uri.fromParts("package", context.packageName, null))
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            })
             NavRow(stringResource(R.string.src_notifications), stringResource(if (notifOn) R.string.status_on else R.string.status_off), {
                 context.startActivity(
                     android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
@@ -97,14 +90,6 @@ fun SettingsScreen(nav: NavHostController) {
         CardBox(padding = 14) {
             NavRow(stringResource(R.string.language), if (arabic) stringResource(R.string.lang_ar) else stringResource(R.string.lang_en), {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (arabic) "en" else "ar"))
-            })
-            NavRow(stringResource(R.string.rescan), null, {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) {
-                    scope.launch {
-                        val s = withContext(Dispatchers.IO) { SmsImporter.importRecent(context, repo) }
-                        Toast.makeText(context, context.getString(R.string.rescan_done, s.added), Toast.LENGTH_LONG).show()
-                    }
-                } else nav.navigate(Routes.ACCOUNTS)
             }, showDivider = false)
         }
         Text(stringResource(R.string.about), fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 16.dp, start = 4.dp))

@@ -167,7 +167,7 @@
     <string name="language">اللغة</string>
     <string name="rescan">اقرأ الرسائل مجدداً</string>
     <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
-    <string name="about">مفتوح المصدر · الإصدار 0.1</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.2</string>
     <string name="payday_value">يوم %1$d</string>
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
@@ -183,5 +183,5 @@
     <string name="src_notifications">الإشعارات</string>
     <string name="status_on">مفعّل</string>
     <string name="status_off">متوقف</string>
-    <string name="notif_only_new">الإشعارات تلتقط المشتريات الجديدة فقط من الآن. المشتريات السابقة تحتاج إذن الرسائل أو يمكن إضافتها يدوياً.</string>
+    <string name="notif_only_new">تُضاف المشتريات من الآن فصاعداً. يمكنك إضافة المشتريات السابقة يدوياً.</string>
 </resources>

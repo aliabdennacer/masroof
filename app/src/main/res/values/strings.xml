@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.1</string>
+    <string name="about">Open source · version 0.2</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -183,5 +183,5 @@
     <string name="src_notifications">Notifications</string>
     <string name="status_on">On</string>
     <string name="status_off">Off</string>
-    <string name="notif_only_new">Notifications only catch new purchases from now on. Past purchases need SMS access or can be added by hand.</string>
+    <string name="notif_only_new">Purchases are added from now on. Older ones can be added by hand.</string>
 </resources>
