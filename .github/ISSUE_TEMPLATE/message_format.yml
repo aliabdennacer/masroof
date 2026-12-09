@@ -1,0 +1,33 @@
+name: Message format
+description: A bank or payment message that Masroof missed or read wrong
+labels: [parser]
+body:
+  - type: markdown
+    attributes:
+      value: "**Replace card numbers, account numbers, balances and names with XXXX before posting.**"
+  - type: input
+    id: source
+    attributes:
+      label: Bank or app
+      placeholder: "e.g. Chase, HDFC Bank, Google Wallet"
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: The message
+      description: Paste it exactly as it appears, with private numbers replaced by XXXX.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should Masroof have read?
+      placeholder: "Amount 48.50 USD, shop STARBUCKS, purchase"

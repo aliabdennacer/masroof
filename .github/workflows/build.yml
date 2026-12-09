@@ -41,10 +41,20 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest build
-          prerelease: true
-          make_latest: false
+          name: Masroof for Android
+          prerelease: false
+          make_latest: true
           files: Masroof.apk
           body: |
-            Newest build of Masroof, made automatically from commit ${{ github.sha }}.
-            Download Masroof.apk on your Android phone and open it to install.
+            ## Download
+
+            On your Android phone (Android 8 or newer), download **Masroof.apk** below and open it to install. It installs over earlier versions and keeps your data.
+
+            **First time?** Open Masroof and turn on notification access. If Android blocks the install or the switch is greyed out, see [Install help](https://github.com/${{ github.repository }}#install).
+
+            ## What's new
+
+            See the [changelog](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+
+            ---
+            Built automatically from commit ${{ github.sha }}. No account, no server, no internet permission.
