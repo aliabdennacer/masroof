@@ -65,7 +65,7 @@ object Backup {
     }
 
     private fun txnFrom(o: JSONObject) = Txn(
-        id = o.getLong("id"), amountMinor = o.getLong("amountMinor"), currency = o.optString("currency", "QAR"),
+        id = o.getLong("id"), amountMinor = o.getLong("amountMinor"), currency = o.optString("currency", app.masroof.ui.Money.defaultCurrency),
         merchant = o.getString("merchant"), categoryId = o.optLongOrNull("categoryId"), kind = TxnKind.valueOf(o.getString("kind")),
         sender = o.optStr("sender"), card = o.optStr("card"), time = o.getLong("time"), rawText = o.optStr("rawText"),
         smsKey = o.optStr("smsKey"), needsReview = o.optBoolean("needsReview"),

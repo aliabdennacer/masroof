@@ -130,12 +130,12 @@ fun GoalsScreen(nav: NavHostController) {
 /** The planning tools as tiles, used on Goals and in Settings. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PlanningGrid(nav: NavHostController) {
-    val items = listOf(
+fun PlanningGrid(nav: NavHostController, islamicTools: Boolean = true) {
+    val items = listOfNotNull(
         Triple(R.string.goals_title, "savings", Routes.GOALS),
         Triple(R.string.seasonal_title, "gift", Routes.SEASONAL),
         Triple(R.string.sent_home_title, "home", Routes.SENT_HOME),
-        Triple(R.string.zakat_title, "shield", Routes.ZAKAT),
+        if (islamicTools) Triple(R.string.zakat_title, "shield", Routes.ZAKAT) else null,
         Triple(R.string.household_title, "family", Routes.HOUSEHOLD),
         Triple(R.string.weekly_recap, "sport", Routes.RECAP),
     )

@@ -32,10 +32,12 @@ data class Prefs(
     /** 0 = monthly from payday, 1 = weekly, 2 = every two weeks. */
     val cycleType: Int = 0,
     /** First day of a weekly cycle, 1 = Monday … 7 = Sunday. */
-    val weekStart: Int = 6,
+    val weekStart: Int = Region.weekStart,
     /** Epoch day of any payday, for two-week cycles. */
     val biweeklyAnchor: Long = 0,
-    val currency: String = "QAR",
+    val currency: String = Region.currency,
+    /** Zakat calculator and Ramadan / Eid budgets. On by default in Muslim-majority regions. */
+    val islamicTools: Boolean = Region.islamicTools,
     /** 0 = strict saver, 1 = balanced, 2 = just track. */
     val style: Int = 1,
     /** Home cards in order; a leading '-' hides a card. */
@@ -76,7 +78,10 @@ data class Prefs(
 
 class Settings(context: Context) {
     private val sp = context.getSharedPreferences("masroof", Context.MODE_PRIVATE)
-    private val _prefs = MutableStateFlow(read().also { app.masroof.ui.Money.defaultCurrency = it.currency })
+    private val _prefs = MutableStateFlow(read().also {
+        app.masroof.ui.Money.defaultCurrency = it.currency
+        app.masroof.sms.SmsParser.homeCurrency = it.currency
+    })
     val prefs: StateFlow<Prefs> = _prefs.asStateFlow()
 
     private fun read() = Prefs(
@@ -98,9 +103,10 @@ class Settings(context: Context) {
         summaryHour = sp.getInt("summaryHour", 21),
         quietHours = sp.getBoolean("quiet", true),
         cycleType = sp.getInt("cycleType", 0),
-        weekStart = sp.getInt("weekStart", 6),
+        weekStart = sp.getInt("weekStart", Region.weekStart),
         biweeklyAnchor = sp.getLong("biweeklyAnchor", 0),
-        currency = sp.getString("currency", "QAR") ?: "QAR",
+        currency = sp.getString("currency", null) ?: Region.currency,
+        islamicTools = sp.getBoolean("islamicTools", Region.islamicTools),
         style = sp.getInt("style", 1),
         homeCards = sp.getString("homeCards", Prefs.DEFAULT_HOME) ?: Prefs.DEFAULT_HOME,
         appLock = sp.getBoolean("appLock", false),
@@ -144,6 +150,7 @@ class Settings(context: Context) {
             .putInt("weekStart", p.weekStart)
             .putLong("biweeklyAnchor", p.biweeklyAnchor)
             .putString("currency", p.currency)
+            .putBoolean("islamicTools", p.islamicTools)
             .putInt("style", p.style)
             .putString("homeCards", p.homeCards)
             .putBoolean("appLock", p.appLock)
@@ -163,6 +170,7 @@ class Settings(context: Context) {
             .putLong("lastBackup", p.lastBackup)
             .apply()
         app.masroof.ui.Money.defaultCurrency = p.currency
+        app.masroof.sms.SmsParser.homeCurrency = p.currency
         _prefs.value = p
     }
 }

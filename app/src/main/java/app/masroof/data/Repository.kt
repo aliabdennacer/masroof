@@ -303,7 +303,7 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
     suspend fun resolve(txn: Txn) = dao.updateTxn(txn.copy(needsReview = false, reviewReason = null))
 
     suspend fun convertToQar(txn: Txn, qarMinor: Long) =
-        dao.updateTxn(txn.copy(amountMinor = qarMinor, currency = "QAR", needsReview = false, reviewReason = null,
+        dao.updateTxn(txn.copy(amountMinor = qarMinor, currency = settings.prefs.value.currency, needsReview = false, reviewReason = null,
             note = listOfNotNull(txn.note, "Converted from ${txn.currency}").joinToString(" · ")))
 
     suspend fun setShare(txn: Txn, shareMinor: Long?) = dao.updateTxn(txn.copy(myShareMinor = shareMinor))

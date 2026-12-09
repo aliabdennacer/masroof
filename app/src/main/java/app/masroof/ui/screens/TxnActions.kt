@@ -130,7 +130,7 @@ fun EditTxnSheet(t: Txn, cats: List<Category>, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(20.dp))
             PrimaryButton(stringResource(R.string.save), {
-                val minor = SmsParser.toMinor(amount.trim())
+                val minor = app.masroof.ui.Money.parse(amount)
                 if (minor == null || minor <= 0) { error = true; return@PrimaryButton }
                 scope.launch {
                     val changedCategory = category != null && category != t.categoryId

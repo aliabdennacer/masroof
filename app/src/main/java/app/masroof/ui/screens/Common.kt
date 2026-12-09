@@ -31,7 +31,7 @@ fun amountText(t: Txn): String {
         TxnKind.REFUND, TxnKind.INCOME -> "+"
         else -> ""
     }
-    val cur = if (t.currency != "QAR") " ${t.currency}" else ""
+    val cur = if (t.currency != app.masroof.ui.Money.defaultCurrency) " ${t.currency}" else ""
     return prefix + v + cur
 }
 

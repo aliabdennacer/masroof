@@ -20,11 +20,11 @@
     <string name="choose_language">اختر اللغة</string>
     <string name="get_started">ابدأ</string>
 
-    <string name="sms_title">رسائل بنكك تسجّل عنك</string>
-    <string name="sms_body">يقرأ مصروف رسائل الشراء من بنوكك، ويصنّف كل عملية، ويحدّث المبلغ المتبقي.</string>
-    <string name="sms_point1">الرسائل لا تغادر هاتفك أبداً</string>
-    <string name="sms_point2">نستخدم رسائل البنوك والبطاقات فقط</string>
-    <string name="sms_point3">بدون حساب وبدون اتصال بالإنترنت</string>
+    <string name="sms_title">تنبيهات بنكك تكتب عنك</string>
+    <string name="sms_body">يقرأ مصروف تنبيهات الشراء من بنكك وGoogle Pay وSamsung Pay وتطبيقات الدفع الأخرى، ويصنّف كل عملية ويحدّث المتبقي.</string>
+    <string name="sms_point1">تُقرأ التنبيهات على هاتفك ولا تُرفع أبداً</string>
+    <string name="sms_point2">تُستخدم تطبيقات البنوك والدفع فقط</string>
+    <string name="sms_point3">بدون حساب وبدون إنترنت</string>
     <string name="allow_sms">السماح بقراءة الرسائل</string>
     <string name="manual_instead">سأضيف المصاريف يدوياً</string>
     <string name="sms_denied_title">أندرويد منع الوصول إلى الرسائل</string>
@@ -43,8 +43,8 @@
     <string name="payday_title">متى يصل راتبك؟</string>
     <string name="payday_body">شهرك يبدأ من يوم الراتب حتى الراتب التالي، فيكون \"المتبقي\" حقيقياً دائماً.</string>
     <string name="payday_last">آخر يوم</string>
-    <string name="salary">الراتب الشهري (ر.ق)</string>
-    <string name="monthly_budget">ميزانية المصاريف الشهرية (ر.ق)</string>
+    <string name="salary">الدخل الشهري</string>
+    <string name="monthly_budget">ميزانية المصاريف الشهرية</string>
     <string name="budget_hint">صرفت مؤخراً حوالي %1$s شهرياً</string>
     <string name="start_tracking">ابدأ التتبع</string>
 
@@ -104,7 +104,7 @@
     <string name="left">المتبقي</string>
     <string name="no_limit">بدون حد</string>
     <string name="edit_budget">تعديل الميزانية</string>
-    <string name="monthly_limit">الحد الشهري (ر.ق، 0 = بدون)</string>
+    <string name="monthly_limit">الحد الشهري (0 = بدون)</string>
     <string name="total_budget">الميزانية الشهرية الكاملة</string>
     <string name="uncategorised">غير مصنّفة بعد</string>
 
@@ -116,8 +116,8 @@
     <string name="q_duplicate">عمليتان بمبلغ %1$s لدى %2$s في وقت متقارب.</string>
     <string name="keep_both">احتفظ بالاثنتين</string>
     <string name="count_once">احسبها مرة واحدة</string>
-    <string name="q_foreign">هذه العملية كانت بعملة %1$s. كم كانت بالريال القطري؟</string>
-    <string name="qar_amount">المبلغ بالريال</string>
+    <string name="q_foreign">هذه العملية كانت بعملة %1$s. كم كانت بعملتك الرئيسية؟</string>
+    <string name="qar_amount">المبلغ بعملتك</string>
     <string name="ans_sent_home">حوالة للأهل</string>
     <string name="ans_purchase">عملية شراء</string>
     <string name="ans_own">حسابي الخاص</string>
@@ -167,7 +167,7 @@
     <string name="language">اللغة</string>
     <string name="rescan">اقرأ الرسائل مجدداً</string>
     <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
-    <string name="about">مفتوح المصدر · الإصدار 0.6.2</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.7</string>
     <string name="payday_value">يوم %1$d</string>
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
@@ -562,7 +562,7 @@
     <string name="tpl_delete_q">إزالة هذا النموذج؟</string>
     <string name="tpl_delete_body">المشتريات المضافة تبقى. لن تُطابَق الرسائل الجديدة المشابهة بهذا النموذج.</string>
     <string name="tpl_step1">١. الصق رسالة حقيقية</string>
-    <string name="tpl_paste_hint">مثال: شراء بمبلغ 48.50 ر.ق لدى كارفور بالبطاقة المنتهية 4417</string>
+    <string name="tpl_paste_hint">مثال: شراء بمبلغ 48.50 دولار لدى ستاربكس بالبطاقة المنتهية 4417</string>
     <string name="tpl_pick_recent">أو اختر رسالة حديثة</string>
     <string name="tpl_step2">٢. اضغط على المبلغ ثم المتجر</string>
     <string name="tpl_step3">٣. ما نوع هذه الرسالة؟</string>
@@ -589,7 +589,7 @@
     <string name="sw_title">إجراءات السحب</string>
     <string name="sw_body">اختر ما يظهر عند سحب عملية في القائمة. اسحب ثم اضغط الزر.</string>
     <string name="sw_try">جرّبه هنا</string>
-    <string name="sw_preview_meta">بقالة · QNB</string>
+    <string name="sw_preview_meta">مطاعم · بنكي</string>
     <string name="sw_left">السحب لليسار</string>
     <string name="sw_right">السحب لليمين</string>
     <string name="sw_full">السحب الكامل ينفّذ فوراً</string>
@@ -599,4 +599,9 @@
     <string name="acc_delete_body_bank">ستُحذف صيغ رسائله المحفوظة أيضاً. إذا أرسل هذا البنك رسالة شراء جديدة فسيظهر هنا مجدداً. لإيقاف تتبعه، أوقفه بدلاً من ذلك.</string>
     <string name="acc_delete_body">سيُزال هذا الحساب من مصروف.</string>
     <string name="acc_delete_purchases">احذف أيضاً مشترياته (%1$d)</string>
+    <string name="onb_sample">البنك: شراء بمبلغ %1$s 48.50 لدى STARBUCKS…</string>
+    <string name="change">تغيير</string>
+    <string name="currency_search">ابحث بالرمز أو الاسم</string>
+    <string name="islamic_tools">أدوات الزكاة ورمضان</string>
+    <string name="islamic_tools_sub">إظهار حاسبة الزكاة وميزانيات رمضان والعيد.</string>
 </resources>

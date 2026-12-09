@@ -1,5 +1,10 @@
 package app.masroof.ui.screens
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
 import android.content.Intent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.biometric.BiometricManager
@@ -103,10 +108,20 @@ fun SettingsScreen(nav: NavHostController) {
                 }
             }
             Text(stringResource(R.string.currency), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("QAR", "SAR", "AED", "KWD", "BHD", "OMR", "MAD", "EGP", "USD", "EUR").forEach { c ->
-                    SelectChip(c, prefs.currency == c) { repo.settings.update { it.copy(currency = c) } }
-                }
+            var pickingCurrency by remember { androidx.compose.runtime.mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Ground)
+                    .clickable { pickingCurrency = true }.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(prefs.currency, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(10.dp))
+                Text(app.masroof.data.Region.currencyName(prefs.currency), fontSize = 14.sp, color = C.Muted, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.change), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (pickingCurrency) CurrencyPicker(prefs.currency, { pickingCurrency = false }) { c ->
+                repo.settings.update { it.copy(currency = c) }
+                pickingCurrency = false
             }
             Text(stringResource(R.string.spending_style), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -124,7 +139,12 @@ fun SettingsScreen(nav: NavHostController) {
         }
 
         SectionLabel(stringResource(R.string.planning))
-        PlanningGrid(nav)
+        PlanningGrid(nav, prefs.islamicTools)
+        CardBox(Modifier.padding(top = 10.dp)) {
+            ToggleRow(stringResource(R.string.islamic_tools), stringResource(R.string.islamic_tools_sub), prefs.islamicTools) { on ->
+                repo.settings.update { it.copy(islamicTools = on) }
+            }
+        }
 
         SectionLabel(stringResource(R.string.sec_appearance))
         CardBox(padding = 14) {
@@ -192,4 +212,45 @@ fun SettingsScreen(nav: NavHostController) {
         }
         Text(stringResource(R.string.about), fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 16.dp, start = 4.dp))
     }
+}
+
+/** Every currency the phone knows, searchable by code or name. */
+@Composable
+fun CurrencyPicker(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    var query by remember { androidx.compose.runtime.mutableStateOf("") }
+    val all = remember {
+        val common = listOf(app.masroof.data.Region.currency, "USD", "EUR", "GBP", "INR", "JPY", "CNY", "SAR", "AED", "QAR")
+        val rest = runCatching { java.util.Currency.getAvailableCurrencies().map { it.currencyCode } }.getOrDefault(emptyList())
+            .filter { it.length == 3 && !it.startsWith("X") }.sorted()
+        (common + rest).distinct().map { it to app.masroof.data.Region.currencyName(it) }
+    }
+    val shown = all.filter { (c, n) -> query.isBlank() || c.contains(query.trim(), true) || n.contains(query.trim(), true) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.currency)) },
+        text = {
+            Column {
+                androidx.compose.material3.OutlinedTextField(
+                    query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text(stringResource(R.string.currency_search)) },
+                )
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.height(360.dp)) {
+                    items(shown.size) { i ->
+                        val (c, n) = shown[i]
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(c) }
+                                .padding(horizontal = 6.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(c, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.width(52.dp))
+                            Text(n, fontSize = 14.sp, color = if (c == current) C.Ink else C.Muted, modifier = Modifier.weight(1f))
+                            if (c == current) Text("✓", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

@@ -114,6 +114,7 @@ class NotificationReader : NotificationListenerService() {
 
     private fun walletName(pkg: String): String = when {
         pkg.startsWith("com.samsung") -> "Samsung Wallet"
+        pkg.startsWith("com.huawei") -> "Huawei Wallet"
         pkg == "com.google.android.apps.nbu.paisa.user" -> "Google Pay"
         else -> "Google Wallet"
     }
@@ -134,7 +135,7 @@ class NotificationReader : NotificationListenerService() {
             val n = androidx.core.app.NotificationCompat.Builder(context, TEST_CHANNEL)
                 .setSmallIcon(app.masroof.R.drawable.ic_launcher_foreground)
                 .setContentTitle("Masroof test")
-                .setContentText("QAR 1.00 test purchase")
+                .setContentText("${app.masroof.ui.Money.defaultCurrency} 1.00 test purchase")
                 .setTimeoutAfter(10_000)
                 .setExtras(android.os.Bundle().apply { putBoolean(EXTRA_TEST, true) })
                 .build()
@@ -168,6 +169,7 @@ class NotificationReader : NotificationListenerService() {
             "com.samsung.android.spay",               // Samsung Wallet / Samsung Pay
             "com.samsung.android.spaylite",           // Samsung Pay Mini
             "com.samsung.android.samsungpay.gear",    // Samsung Pay on Galaxy Watch
+            "com.huawei.wallet",                      // Huawei Wallet / Huawei Pay
         )
 
         fun isEnabled(context: Context): Boolean =

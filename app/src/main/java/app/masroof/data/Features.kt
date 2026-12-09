@@ -139,17 +139,21 @@ suspend fun Repository.detectSubscriptions() {
 }
 
 /** Default seasonal pots, created once. */
+/** Starter seasons with empty amounts, since sensible numbers depend on the country and currency. */
 suspend fun Repository.seedSeasons() {
     if (dao.seasonCount() > 0) return
-    listOf(
-        SeasonPlan(key = "ramadan", name = "Ramadan", nameAr = "رمضان", totalMinor = 450000,
-            lines = "Iftar groceries=180000;Charity & sadaqah=100000;Family gatherings=90000;Suhoor & delivery=80000"),
-        SeasonPlan(key = "eid", name = "Eid", nameAr = "العيد", totalMinor = 300000,
-            lines = "Eidiya for kids=100000;Clothes=120000;Gifts=50000;Outings=30000"),
-        SeasonPlan(key = "summer", name = "Summer travel", nameAr = "سفر الصيف", totalMinor = 900000,
-            lines = "Flights=450000;Stay=250000;Spending abroad=150000;Gifts to bring back=50000"),
-        SeasonPlan(key = "school", name = "Back to school", nameAr = "العودة للمدارس", totalMinor = 250000,
-            lines = "Fees instalment=150000;Uniforms=40000;Books & bags=40000;Transport=20000"),
+    val islamic = settings.prefs.value.islamicTools
+    listOfNotNull(
+        if (islamic) SeasonPlan(key = "ramadan", name = "Ramadan", nameAr = "رمضان", totalMinor = 0,
+            lines = "Iftar groceries=0;Charity & sadaqah=0;Family gatherings=0;Suhoor & delivery=0") else null,
+        if (islamic) SeasonPlan(key = "eid", name = "Eid", nameAr = "العيد", totalMinor = 0,
+            lines = "Gifts for kids=0;Clothes=0;Gifts=0;Outings=0") else null,
+        SeasonPlan(key = "holidays", name = "Holidays", nameAr = "الأعياد والعطل", totalMinor = 0,
+            lines = "Gifts=0;Food & gatherings=0;Travel=0;Decorations=0"),
+        SeasonPlan(key = "summer", name = "Summer travel", nameAr = "سفر الصيف", totalMinor = 0,
+            lines = "Flights=0;Stay=0;Spending abroad=0;Gifts to bring back=0"),
+        SeasonPlan(key = "school", name = "Back to school", nameAr = "العودة للمدارس", totalMinor = 0,
+            lines = "Fees=0;Uniforms=0;Books & bags=0;Transport=0"),
     ).forEach { dao.putSeason(it) }
 }
 

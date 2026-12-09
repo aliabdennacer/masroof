@@ -192,13 +192,13 @@ private fun LangCard(text: String, selected: Boolean, modifier: Modifier, onClic
 private fun SmsStep(onAllow: () -> Unit, onSkip: () -> Unit, onNotifications: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
         InkCard {
-            Text("QNB: Purchase of QAR 48.50 at TALABAT…", color = Color(0xFFD6DAD5), fontSize = 13.sp)
+            Text(stringResource(R.string.onb_sample, app.masroof.ui.Money.defaultCurrency), color = Color(0xFFD6DAD5), fontSize = 13.sp)
             Text("↓", color = C.Lime, fontWeight = FontWeight.Bold)
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Card).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Talabat", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text("Starbucks", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text("−48.50", fontWeight = FontWeight.SemiBold)
             }
         }

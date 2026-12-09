@@ -20,7 +20,7 @@ enum class RuleSource { BUILT_IN, USER, LEARNED }
 data class Txn(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val amountMinor: Long,
-    val currency: String = "QAR",
+    val currency: String = app.masroof.ui.Money.defaultCurrency,
     val merchant: String,
     val categoryId: Long? = null,
     val kind: TxnKind = TxnKind.EXPENSE,

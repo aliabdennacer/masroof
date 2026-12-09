@@ -20,10 +20,10 @@
     <string name="choose_language">Choose your language</string>
     <string name="get_started">Get started</string>
 
-    <string name="sms_title">Your bank texts do the typing</string>
-    <string name="sms_body">Masroof reads purchase messages from your banks, sorts each one into a category and updates what\'s left.</string>
-    <string name="sms_point1">Messages never leave your phone</string>
-    <string name="sms_point2">Only bank and card messages are used</string>
+    <string name="sms_title">Your bank alerts do the typing</string>
+    <string name="sms_body">Masroof reads purchase alerts from your bank, Google Pay, Samsung Pay and other payment apps, sorts each one into a category and updates what\'s left.</string>
+    <string name="sms_point1">Alerts are read on your phone, never uploaded</string>
+    <string name="sms_point2">Only bank and payment apps are used</string>
     <string name="sms_point3">No account and no internet access</string>
     <string name="allow_sms">Allow SMS access</string>
     <string name="manual_instead">I\'ll add expenses by hand</string>
@@ -43,8 +43,8 @@
     <string name="payday_title">When does your salary arrive?</string>
     <string name="payday_body">Your month runs from payday to payday, so \"what\'s left\" is always real.</string>
     <string name="payday_last">Last</string>
-    <string name="salary">Monthly salary (QAR)</string>
-    <string name="monthly_budget">Monthly spending budget (QAR)</string>
+    <string name="salary">Monthly income</string>
+    <string name="monthly_budget">Monthly spending budget</string>
     <string name="budget_hint">You spent about %1$s a month recently</string>
     <string name="start_tracking">Start tracking</string>
 
@@ -104,7 +104,7 @@
     <string name="left">Left</string>
     <string name="no_limit">No limit</string>
     <string name="edit_budget">Edit budget</string>
-    <string name="monthly_limit">Monthly limit (QAR, 0 = none)</string>
+    <string name="monthly_limit">Monthly limit (0 = none)</string>
     <string name="total_budget">Total monthly budget</string>
     <string name="uncategorised">Not sorted yet</string>
 
@@ -116,8 +116,8 @@
     <string name="q_duplicate">Two charges of %1$s at %2$s close together.</string>
     <string name="keep_both">Keep both</string>
     <string name="count_once">Count once</string>
-    <string name="q_foreign">This purchase was in %1$s. How much was it in QAR?</string>
-    <string name="qar_amount">Amount in QAR</string>
+    <string name="q_foreign">This purchase was in %1$s. How much was it in your main currency?</string>
+    <string name="qar_amount">Amount in your currency</string>
     <string name="ans_sent_home">Money sent home</string>
     <string name="ans_purchase">A purchase</string>
     <string name="ans_own">My own account</string>
@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.6.2</string>
+    <string name="about">Open source · version 0.7</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -562,7 +562,7 @@
     <string name="tpl_delete_q">Remove this sample?</string>
     <string name="tpl_delete_body">Purchases already added stay. New messages like this one won\'t be matched by it.</string>
     <string name="tpl_step1">1. Paste a real message</string>
-    <string name="tpl_paste_hint">e.g. Purchase of QAR 48.50 at CARREFOUR with card ending 4417</string>
+    <string name="tpl_paste_hint">e.g. Purchase of USD 48.50 at STARBUCKS with card ending 4417</string>
     <string name="tpl_pick_recent">Or pick a recent one</string>
     <string name="tpl_step2">2. Tap the amount, then the shop</string>
     <string name="tpl_step3">3. What kind of message is it?</string>
@@ -589,7 +589,7 @@
     <string name="sw_title">Swipe actions</string>
     <string name="sw_body">Choose what shows up when you swipe a purchase in the list. Swipe, then tap the button.</string>
     <string name="sw_try">Try it here</string>
-    <string name="sw_preview_meta">Groceries · QNB</string>
+    <string name="sw_preview_meta">Food · My bank</string>
     <string name="sw_left">Swipe left</string>
     <string name="sw_right">Swipe right</string>
     <string name="sw_full">Full swipe acts at once</string>
@@ -599,4 +599,9 @@
     <string name="acc_delete_body_bank">Its learned message formats go too. If this bank sends a new purchase message, it will show up here again. To stop tracking it, turn it off instead.</string>
     <string name="acc_delete_body">This account will be removed from Masroof.</string>
     <string name="acc_delete_purchases">Also delete its %1$d purchases</string>
+    <string name="onb_sample">Bank: Purchase of %1$s 48.50 at STARBUCKS…</string>
+    <string name="change">Change</string>
+    <string name="currency_search">Search by code or name</string>
+    <string name="islamic_tools">Zakat and Ramadan tools</string>
+    <string name="islamic_tools_sub">Show the zakat calculator and Ramadan and Eid budgets.</string>
 </resources>
