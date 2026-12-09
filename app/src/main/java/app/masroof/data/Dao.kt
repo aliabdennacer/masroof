@@ -97,8 +97,18 @@ interface MasroofDao {
     suspend fun upsertAccount(a: Account)
 
     // Templates
-    @Query("SELECT * FROM templates WHERE sender = :sender")
+    /** Templates for this sender plus the ones that apply to any app (sender "*"). */
+    @Query("SELECT * FROM templates WHERE sender = :sender OR sender = '*' ORDER BY sender = '*'")
     suspend fun templatesFor(sender: String): List<BankTemplate>
+
+    @Query("SELECT * FROM templates ORDER BY id DESC")
+    fun templates(): Flow<List<BankTemplate>>
+
+    @Query("DELETE FROM templates WHERE id = :id")
+    suspend fun deleteTemplate(id: Long)
+
+    @Query("SELECT * FROM unread_sms ORDER BY time DESC LIMIT 30")
+    suspend fun recentUnread(): List<UnreadSms>
 
     @Insert
     suspend fun insertTemplate(t: BankTemplate): Long

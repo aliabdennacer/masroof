@@ -15,6 +15,8 @@ data class Prefs(
     val notifyPurchases: Boolean = true,
     val hideAmounts: Boolean = false,
     val ignoreOwnTransfers: Boolean = true,
+    /** When on, only messages matching a saved template count. */
+    val onlyTemplates: Boolean = false,
     /** 0 = follow the phone, 1 = light, 2 = dark. */
     val themeMode: Int = 0,
     val accent: String = "lime",
@@ -81,6 +83,7 @@ class Settings(context: Context) {
         notifyPurchases = sp.getBoolean("notify", true),
         hideAmounts = sp.getBoolean("hide", false),
         ignoreOwnTransfers = sp.getBoolean("ignoreTransfers", true),
+        onlyTemplates = sp.getBoolean("onlyTemplates", false),
         themeMode = sp.getInt("theme", 0),
         accent = sp.getString("accent", "lime") ?: "lime",
         budgetWarnings = sp.getBoolean("warnings", true),
@@ -120,6 +123,7 @@ class Settings(context: Context) {
             .putBoolean("notify", p.notifyPurchases)
             .putBoolean("hide", p.hideAmounts)
             .putBoolean("ignoreTransfers", p.ignoreOwnTransfers)
+            .putBoolean("onlyTemplates", p.onlyTemplates)
             .putInt("theme", p.themeMode)
             .putString("accent", p.accent)
             .putBoolean("warnings", p.budgetWarnings)

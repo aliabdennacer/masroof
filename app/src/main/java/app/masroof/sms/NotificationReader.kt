@@ -89,6 +89,7 @@ class NotificationReader : NotificationListenerService() {
                     time = sbn.postTime,
                     key = sbn.key,
                     assumePurchase = isWallet,
+                    templatesOnly = pkg in TEMPLATE_ONLY_APPS,
                 )
             }.getOrElse { e ->
                 log(applicationContext, sender, title, e.javaClass.simpleName + ": " + (e.message ?: ""), sbn.postTime, "error")
@@ -97,7 +98,9 @@ class NotificationReader : NotificationListenerService() {
             log(applicationContext, if (isMessages) "$sender · ${appLabel(pkg)}" else sender, title, text, sbn.postTime,
                 when {
                     result.txn != null -> "added"
+                    pkg in TEMPLATE_ONLY_APPS || app.repo.settings.prefs.value.onlyTemplates -> "no_template"
                     !hasAmount -> "no_amount"
+                    SmsParser.looksPromotional(all) -> "promo"
                     else -> "skipped"
                 })
             result.txn?.let { runCatching { Notifier.purchase(applicationContext, app.repo, it, result.categoryName) } }
@@ -147,6 +150,14 @@ class NotificationReader : NotificationListenerService() {
             "com.miui.mms",
             "com.huawei.message",
             "com.coloros.mms",
+        )
+
+        /** Email and shopping apps send marketing with prices in it: they count only when a saved template matches. */
+        val TEMPLATE_ONLY_APPS = setOf(
+            "com.google.android.gm", "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail",
+            "com.samsung.android.email.provider", "ch.protonmail.android", "com.readdle.spark", "me.bluemail.mail",
+            "com.alibaba.aliexpresshd", "com.amazon.mShop.android.shopping", "com.noon.buyerapp", "com.zzkko",
+            "com.einnovation.temu", "com.alibaba.intl.android.apps.poseidon",
         )
 
         /** Tap-to-pay apps. Their notifications are treated as purchases. */

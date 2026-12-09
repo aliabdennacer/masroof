@@ -196,6 +196,8 @@ object Routes {
     const val HOUSEHOLD = "household"
     const val BACKUP = "backup"
     const val PAYMENT_APPS = "paymentApps"
+    const val TEMPLATES = "templates"
+    const val TEMPLATE_ADD = "templateAdd"
     const val HOME_CARDS = "homeCards"
     const val SMART_RULES = "smartRules"
     const val RULE_EDIT = "rule/{id}"
@@ -296,6 +298,8 @@ private fun Root(nav: NavHostController, start: String) {
                     composable(Routes.HOUSEHOLD) { HouseholdScreen(nav) }
                     composable(Routes.BACKUP) { BackupScreen(nav) }
                     composable(Routes.PAYMENT_APPS) { app.masroof.ui.screens.PaymentAppsScreen(nav) }
+                    composable(Routes.TEMPLATES) { app.masroof.ui.screens.TemplatesScreen(nav) }
+                    composable(Routes.TEMPLATE_ADD) { app.masroof.ui.screens.TemplateAddScreen(nav) }
                     composable(Routes.HOME_CARDS) { HomeCardsScreen(nav) }
                     composable(Routes.SMART_RULES) { SmartRulesScreen(nav) }
                     composable(Routes.RULE_EDIT, arguments = id) { RuleEditScreen(nav, it.arguments?.getLong("id") ?: 0L) }

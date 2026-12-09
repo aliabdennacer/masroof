@@ -172,6 +172,8 @@ fun PaymentAppsScreen(nav: NavController) {
                             "added" -> R.string.pay_o_added to true
                             "test_ok" -> R.string.pay_o_test to true
                             "not_money" -> R.string.pay_o_not_money to false
+                            "no_template" -> R.string.pay_o_no_template to false
+                            "promo" -> R.string.pay_o_promo to false
                             "error" -> R.string.pay_o_error to false
                             "no_amount" -> R.string.pay_o_no_amount to false
                             else -> R.string.pay_o_skipped to false

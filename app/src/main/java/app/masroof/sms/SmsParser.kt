@@ -79,7 +79,22 @@ object SmsParser {
         val body = normalize(raw)
         if (otp.containsMatchIn(body)) return null
         for (t in templates) fromTemplate(body, t)?.let { return it }
+        if (looksPromotional(body)) return null
         return heuristic(body)
+    }
+
+    /** Marketing and shop messages: never counted unless a saved template matches. */
+    private val promoWords = Regex(
+        "(?i)\\b(sale|deals?|coupons?|promo(code)?|discount|offers?|flash|shop now|free shipping|unsubscribe|newsletter|limited time|order now|buy now|save up to|vouchers?)\\b|\\d+\\s?% ?off|تخفيض|تخفيضات|كوبون|عرض|عروض|تسوق الآن"
+    )
+    fun looksPromotional(raw: String): Boolean = promoWords.containsMatchIn(normalize(raw))
+
+    /** Template match only, no guessing. */
+    fun parseTemplates(raw: String, templates: List<BankTemplate>): Parsed? {
+        val body = normalize(raw)
+        if (otp.containsMatchIn(body)) return null
+        for (t in templates) fromTemplate(body, t)?.let { return it }
+        return null
     }
 
     fun fromTemplate(body: String, t: BankTemplate): Parsed? {

@@ -91,7 +91,8 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
     suspend fun ingestSms(sender: String, body: String, time: Long): IngestResult = ingestLock.withLock {
         val key = sender.trim()
         val account = dao.account(key)
-        val parsed = SmsParser.parse(body, dao.templatesFor(key))
+        val templates = dao.templatesFor(key)
+        val parsed = if (settings.prefs.value.onlyTemplates) SmsParser.parseTemplates(body, templates) else SmsParser.parse(body, templates)
 
         if (parsed == null) {
             if (SmsParser.isLikelyFinancial(body)) {
@@ -126,12 +127,18 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
      */
     suspend fun ingestNotification(
         sender: String, title: String, body: String, time: Long, key: String, assumePurchase: Boolean,
+        templatesOnly: Boolean = false,
     ): IngestResult = ingestLock.withLock {
         val acc = sender.trim()
         val account = dao.account(acc)
-        var parsed = SmsParser.parse(body, dao.templatesFor(acc))
-            ?: SmsParser.parse("$title. $body", dao.templatesFor(acc))
-        if (parsed == null && assumePurchase) {
+        val templates = dao.templatesFor(acc)
+        // Strict mode, or a source like email and shopping apps: only saved templates count.
+        val strict = templatesOnly || settings.prefs.value.onlyTemplates
+        var parsed = SmsParser.parseTemplates(body, templates) ?: SmsParser.parseTemplates("$title. $body", templates)
+        if (parsed == null && !strict) {
+            parsed = SmsParser.parse(body, emptyList()) ?: SmsParser.parse("$title. $body", emptyList())
+        }
+        if (parsed == null && assumePurchase && !strict && !SmsParser.looksPromotional("$title $body")) {
             val amount = SmsParser.firstAmount("$title $body")
             if (amount != null) {
                 val merchant = title.takeIf { t -> t.isNotBlank() && SmsParser.firstAmount(t) == null }
@@ -139,7 +146,7 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
             }
         }
         if (parsed == null) {
-            if (SmsParser.isLikelyFinancial(body)) {
+            if (!templatesOnly && SmsParser.isLikelyFinancial(body) && !SmsParser.looksPromotional("$title $body")) {
                 val inserted = dao.insertUnread(UnreadSms(sender = acc, body = body, time = time))
                 if (inserted > 0) {
                     val a = account ?: Account(sender = acc, displayName = prettySender(acc))
