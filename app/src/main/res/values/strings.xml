@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Masroof</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="continue_">Continue</string>
+
+    <string name="channel_purchases">Purchases</string>
+    <string name="notif_new_purchase">New purchase added</string>
+    <string name="notif_title">%1$s at %2$s</string>
+    <string name="notif_left_today">%1$s left today</string>
+    <string name="needs_category">Needs a category</string>
+
+    <string name="welcome_title">Know what you can spend today.</string>
+    <string name="welcome_body">Your bank messages become a budget that keeps itself up to date. Free, open source, and everything stays on this phone.</string>
+    <string name="choose_language">Choose your language</string>
+    <string name="get_started">Get started</string>
+
+    <string name="sms_title">Your bank texts do the typing</string>
+    <string name="sms_body">Masroof reads purchase messages from your banks, sorts each one into a category and updates what\'s left.</string>
+    <string name="sms_point1">Messages never leave your phone</string>
+    <string name="sms_point2">Only bank and card messages are used</string>
+    <string name="sms_point3">No account and no internet access</string>
+    <string name="allow_sms">Allow SMS access</string>
+    <string name="manual_instead">I\'ll add expenses by hand</string>
+    <string name="sms_denied_title">Android blocked SMS access</string>
+    <string name="sms_denied_body">This is normal for apps installed from outside the Play Store. It takes 3 taps to fix.</string>
+    <string name="sms_denied_step1">Open App info, then tap ⋮ at the top</string>
+    <string name="sms_denied_step2">Choose \"Allow restricted settings\"</string>
+    <string name="sms_denied_step3">Permissions › SMS › Allow, then come back</string>
+    <string name="open_settings">Open app settings</string>
+    <string name="try_again">I did it, try again</string>
+    <string name="continue_without_sms">Continue without SMS</string>
+    <string name="scanning">Reading your messages on this phone…</string>
+    <string name="found_title">We found %1$d banks</string>
+    <string name="found_body">%1$d purchases from the last 90 days are already sorted. Nothing was uploaded.</string>
+    <string name="found_none">No bank messages found yet. New ones will be added as they arrive, or you can teach the app a bank in Settings.</string>
+
+    <string name="payday_title">When does your salary arrive?</string>
+    <string name="payday_body">Your month runs from payday to payday, so \"what\'s left\" is always real.</string>
+    <string name="payday_last">Last</string>
+    <string name="salary">Monthly salary (QAR)</string>
+    <string name="monthly_budget">Monthly spending budget (QAR)</string>
+    <string name="budget_hint">You spent about %1$s a month recently</string>
+    <string name="start_tracking">Start tracking</string>
+
+    <string name="greeting">Hello</string>
+    <string name="safe_today">Safe to spend today</string>
+    <string name="on_track">On track</string>
+    <string name="over_budget">Over budget</string>
+    <string name="left_of">%1$s left of %2$s</string>
+    <string name="over_by">%1$s over this cycle</string>
+    <string name="days_to_payday">%1$d days to payday</string>
+    <string name="set_budget_prompt">Set a monthly budget to see this number</string>
+    <string name="review_banner">%1$d need your review</string>
+    <string name="review_banner_sub">Quick questions about messages we weren\'t sure of</string>
+    <string name="recent">Recent</string>
+    <string name="see_all">See all</string>
+    <string name="no_purchases">No purchases yet</string>
+    <string name="no_purchases_body">They show up here a few seconds after your bank texts you.</string>
+    <string name="all_accounts">All</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_transactions">Activity</string>
+    <string name="tab_budgets">Budgets</string>
+    <string name="tab_settings">Settings</string>
+    <string name="add_expense">Add expense</string>
+
+    <string name="transactions">Transactions</string>
+    <string name="search_hint">Search shop or amount</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="not_counted">not counted</string>
+
+    <string name="purchase">Purchase</string>
+    <string name="added_from_sms">Added automatically from SMS</string>
+    <string name="added_by_hand">Added by hand</string>
+    <string name="category">Category</string>
+    <string name="remember_for">Always use this for %1$s</string>
+    <string name="remember_sub">Next time it\'s sorted for you</string>
+    <string name="what_is_it">What is it?</string>
+    <string name="kind_expense">Spending</string>
+    <string name="kind_refund">Refund</string>
+    <string name="kind_transfer">My own transfer</string>
+    <string name="kind_income">Income</string>
+    <string name="kind_sent_home">Money sent home</string>
+    <string name="kind_ignored">Not an expense</string>
+    <string name="my_share">My share (split)</string>
+    <string name="my_share_hint">Leave empty if you paid it all</string>
+
+    <string name="new_expense">New expense</string>
+    <string name="paid_cash">Paid in cash</string>
+    <string name="merchant_hint">Where? (optional)</string>
+    <string name="save_expense">Save expense</string>
+    <string name="cash">Cash</string>
+
+    <string name="budgets">Budgets</string>
+    <string name="cycle_label">%1$s – %2$s · payday to payday</string>
+    <string name="spent">Spent</string>
+    <string name="left">Left</string>
+    <string name="no_limit">No limit</string>
+    <string name="edit_budget">Edit budget</string>
+    <string name="monthly_limit">Monthly limit (QAR, 0 = none)</string>
+    <string name="total_budget">Total monthly budget</string>
+    <string name="uncategorised">Not sorted yet</string>
+
+    <string name="review_title">Needs your review</string>
+    <string name="review_empty_title">All caught up</string>
+    <string name="review_empty_body">Your answers taught the app. Similar messages will be sorted on their own.</string>
+    <string name="q_unknown">Which category is %1$s?</string>
+    <string name="q_transfer">%1$s went to %2$s. What was it?</string>
+    <string name="q_duplicate">Two charges of %1$s at %2$s close together.</string>
+    <string name="keep_both">Keep both</string>
+    <string name="count_once">Count once</string>
+    <string name="q_foreign">This purchase was in %1$s. How much was it in QAR?</string>
+    <string name="qar_amount">Amount in QAR</string>
+    <string name="ans_sent_home">Money sent home</string>
+    <string name="ans_purchase">A purchase</string>
+    <string name="ans_own">My own account</string>
+
+    <string name="accounts_title">Bank accounts</string>
+    <string name="accounts_body">Found in your messages. Each bank has its own SMS format.</string>
+    <string name="purchases_count">%1$d purchases read</string>
+    <string name="unreadable">%1$d messages in a format we don\'t know yet</string>
+    <string name="teach_it">Teach it</string>
+    <string name="ignore_transfers">Ignore transfers between my accounts</string>
+    <string name="ignore_transfers_sub">Moving money between your own banks isn\'t spending</string>
+    <string name="no_accounts">No banks yet. They appear here when their messages arrive.</string>
+
+    <string name="teach_title">Teach Masroof %1$s</string>
+    <string name="teach_body">Pick what each part means: choose a type below, then tap the words in the message.</string>
+    <string name="mark_amount">Amount</string>
+    <string name="mark_merchant">Shop</string>
+    <string name="mark_card">Card</string>
+    <string name="message_type">This message is a</string>
+    <string name="type_purchase">Purchase</string>
+    <string name="type_refund">Refund</string>
+    <string name="type_income">Income</string>
+    <string name="save_template">Save and read past messages</string>
+    <string name="template_failed">Mark at least the amount. If it still fails, mark fewer words.</string>
+    <string name="template_saved">Saved. %1$d past purchases added.</string>
+    <string name="no_unread">No unreadable messages from this bank.</string>
+    <string name="other_message">Use another message</string>
+
+    <string name="categories">Categories</string>
+    <string name="rules">Shop rules</string>
+    <string name="new_category">New category</string>
+    <string name="category_name">Name</string>
+    <string name="rules_body">When a purchase mentions the shop on the left, it goes to the category on the right.</string>
+    <string name="src_builtin">Built in</string>
+    <string name="src_user">You set this</string>
+    <string name="src_learned">Learned from you</string>
+
+    <string name="settings">Settings</string>
+    <string name="sec_money">Money</string>
+    <string name="payday_budget">Payday &amp; budget</string>
+    <string name="banks">Bank accounts</string>
+    <string name="categories_rules">Categories &amp; shop rules</string>
+    <string name="sec_privacy">Privacy</string>
+    <string name="notify_purchases">Notify me about each purchase</string>
+    <string name="hide_amounts">Hide amounts in notifications</string>
+    <string name="sec_app">App</string>
+    <string name="language">Language</string>
+    <string name="rescan">Read messages again</string>
+    <string name="rescan_done">%1$d new purchases found</string>
+    <string name="about">Open source · version 0.1</string>
+    <string name="payday_value">Day %1$d</string>
+    <string name="payday_value_last">Last day</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+</resources>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مصروف</string>
+    <string name="back">رجوع</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="add">إضافة</string>
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="continue_">متابعة</string>
+
+    <string name="channel_purchases">المشتريات</string>
+    <string name="notif_new_purchase">أُضيفت عملية شراء جديدة</string>
+    <string name="notif_title">%1$s لدى %2$s</string>
+    <string name="notif_left_today">متبقٍ اليوم %1$s</string>
+    <string name="needs_category">تحتاج إلى تصنيف</string>
+
+    <string name="welcome_title">اعرف كم يمكنك أن تصرف اليوم.</string>
+    <string name="welcome_body">رسائل بنكك تتحول إلى ميزانية تتحدث تلقائياً. مجاني ومفتوح المصدر، وكل شيء يبقى على هاتفك.</string>
+    <string name="choose_language">اختر اللغة</string>
+    <string name="get_started">ابدأ</string>
+
+    <string name="sms_title">رسائل بنكك تسجّل عنك</string>
+    <string name="sms_body">يقرأ مصروف رسائل الشراء من بنوكك، ويصنّف كل عملية، ويحدّث المبلغ المتبقي.</string>
+    <string name="sms_point1">الرسائل لا تغادر هاتفك أبداً</string>
+    <string name="sms_point2">نستخدم رسائل البنوك والبطاقات فقط</string>
+    <string name="sms_point3">بدون حساب وبدون اتصال بالإنترنت</string>
+    <string name="allow_sms">السماح بقراءة الرسائل</string>
+    <string name="manual_instead">سأضيف المصاريف يدوياً</string>
+    <string name="sms_denied_title">أندرويد منع الوصول إلى الرسائل</string>
+    <string name="sms_denied_body">هذا طبيعي للتطبيقات المثبتة من خارج متجر Play. الحل في 3 خطوات.</string>
+    <string name="sms_denied_step1">افتح معلومات التطبيق ثم اضغط ⋮ في الأعلى</string>
+    <string name="sms_denied_step2">اختر \"السماح بالإعدادات المقيدة\"</string>
+    <string name="sms_denied_step3">الأذونات › الرسائل › السماح، ثم عُد إلى هنا</string>
+    <string name="open_settings">فتح إعدادات التطبيق</string>
+    <string name="try_again">فعلت ذلك، حاول مجدداً</string>
+    <string name="continue_without_sms">المتابعة بدون الرسائل</string>
+    <string name="scanning">نقرأ رسائلك على هذا الهاتف…</string>
+    <string name="found_title">وجدنا %1$d بنوك</string>
+    <string name="found_body">%1$d عملية شراء من آخر 90 يوماً مصنّفة الآن. لم يُرفع أي شيء.</string>
+    <string name="found_none">لم نجد رسائل بنكية بعد. ستُضاف الرسائل الجديدة عند وصولها، أو يمكنك تعليم التطبيق بنكاً من الإعدادات.</string>
+
+    <string name="payday_title">متى يصل راتبك؟</string>
+    <string name="payday_body">شهرك يبدأ من يوم الراتب حتى الراتب التالي، فيكون \"المتبقي\" حقيقياً دائماً.</string>
+    <string name="payday_last">آخر يوم</string>
+    <string name="salary">الراتب الشهري (ر.ق)</string>
+    <string name="monthly_budget">ميزانية المصاريف الشهرية (ر.ق)</string>
+    <string name="budget_hint">صرفت مؤخراً حوالي %1$s شهرياً</string>
+    <string name="start_tracking">ابدأ التتبع</string>
+
+    <string name="greeting">مرحباً</string>
+    <string name="safe_today">يمكنك صرفه اليوم</string>
+    <string name="on_track">ضمن الخطة</string>
+    <string name="over_budget">تجاوزت الميزانية</string>
+    <string name="left_of">متبقٍ %1$s من %2$s</string>
+    <string name="over_by">تجاوزت بـ %1$s هذا الشهر</string>
+    <string name="days_to_payday">%1$d يوماً حتى الراتب</string>
+    <string name="set_budget_prompt">حدّد ميزانية شهرية لترى هذا الرقم</string>
+    <string name="review_banner">%1$d تحتاج مراجعتك</string>
+    <string name="review_banner_sub">أسئلة سريعة عن رسائل لم نكن متأكدين منها</string>
+    <string name="recent">الأحدث</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="no_purchases">لا توجد مشتريات بعد</string>
+    <string name="no_purchases_body">تظهر هنا بعد ثوانٍ من وصول رسالة بنكك.</string>
+    <string name="all_accounts">الكل</string>
+
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_transactions">العمليات</string>
+    <string name="tab_budgets">الميزانيات</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="add_expense">إضافة مصروف</string>
+
+    <string name="transactions">العمليات</string>
+    <string name="search_hint">ابحث عن متجر أو مبلغ</string>
+    <string name="today">اليوم</string>
+    <string name="yesterday">أمس</string>
+    <string name="not_counted">لا تُحسب</string>
+
+    <string name="purchase">عملية شراء</string>
+    <string name="added_from_sms">أُضيفت تلقائياً من رسالة</string>
+    <string name="added_by_hand">أُضيفت يدوياً</string>
+    <string name="category">التصنيف</string>
+    <string name="remember_for">استخدم هذا دائماً لـ %1$s</string>
+    <string name="remember_sub">في المرة القادمة يُصنّف تلقائياً</string>
+    <string name="what_is_it">ما هذه العملية؟</string>
+    <string name="kind_expense">مصروف</string>
+    <string name="kind_refund">استرداد</string>
+    <string name="kind_transfer">تحويل لحسابي</string>
+    <string name="kind_income">دخل</string>
+    <string name="kind_sent_home">حوالة للأهل</string>
+    <string name="kind_ignored">ليست مصروفاً</string>
+    <string name="my_share">حصتي (تقسيم)</string>
+    <string name="my_share_hint">اتركها فارغة إذا دفعت المبلغ كاملاً</string>
+
+    <string name="new_expense">مصروف جديد</string>
+    <string name="paid_cash">دُفع نقداً</string>
+    <string name="merchant_hint">أين؟ (اختياري)</string>
+    <string name="save_expense">حفظ المصروف</string>
+    <string name="cash">نقداً</string>
+
+    <string name="budgets">الميزانيات</string>
+    <string name="cycle_label">%1$s – %2$s · من الراتب إلى الراتب</string>
+    <string name="spent">المصروف</string>
+    <string name="left">المتبقي</string>
+    <string name="no_limit">بدون حد</string>
+    <string name="edit_budget">تعديل الميزانية</string>
+    <string name="monthly_limit">الحد الشهري (ر.ق، 0 = بدون)</string>
+    <string name="total_budget">الميزانية الشهرية الكاملة</string>
+    <string name="uncategorised">غير مصنّفة بعد</string>
+
+    <string name="review_title">تحتاج مراجعتك</string>
+    <string name="review_empty_title">لا شيء ينتظرك</string>
+    <string name="review_empty_body">إجاباتك علّمت التطبيق. الرسائل المشابهة ستُصنّف تلقائياً.</string>
+    <string name="q_unknown">ما تصنيف %1$s؟</string>
+    <string name="q_transfer">ذهب %1$s إلى %2$s. ما هذه العملية؟</string>
+    <string name="q_duplicate">عمليتان بمبلغ %1$s لدى %2$s في وقت متقارب.</string>
+    <string name="keep_both">احتفظ بالاثنتين</string>
+    <string name="count_once">احسبها مرة واحدة</string>
+    <string name="q_foreign">هذه العملية كانت بعملة %1$s. كم كانت بالريال القطري؟</string>
+    <string name="qar_amount">المبلغ بالريال</string>
+    <string name="ans_sent_home">حوالة للأهل</string>
+    <string name="ans_purchase">عملية شراء</string>
+    <string name="ans_own">حسابي الخاص</string>
+
+    <string name="accounts_title">الحسابات البنكية</string>
+    <string name="accounts_body">وجدناها في رسائلك. لكل بنك صيغة رسائل خاصة.</string>
+    <string name="purchases_count">قُرئت %1$d عملية</string>
+    <string name="unreadable">%1$d رسالة بصيغة لا نعرفها بعد</string>
+    <string name="teach_it">علّمه</string>
+    <string name="ignore_transfers">تجاهل التحويلات بين حساباتي</string>
+    <string name="ignore_transfers_sub">نقل المال بين بنوكك ليس مصروفاً</string>
+    <string name="no_accounts">لا توجد بنوك بعد. تظهر هنا عند وصول رسائلها.</string>
+
+    <string name="teach_title">علّم مصروف رسائل %1$s</string>
+    <string name="teach_body">حدّد معنى كل جزء: اختر نوعاً من الأسفل ثم اضغط على الكلمات في الرسالة.</string>
+    <string name="mark_amount">المبلغ</string>
+    <string name="mark_merchant">المتجر</string>
+    <string name="mark_card">البطاقة</string>
+    <string name="message_type">هذه الرسالة</string>
+    <string name="type_purchase">شراء</string>
+    <string name="type_refund">استرداد</string>
+    <string name="type_income">دخل</string>
+    <string name="save_template">احفظ واقرأ الرسائل السابقة</string>
+    <string name="template_failed">حدّد المبلغ على الأقل. إن لم ينجح، حدّد كلمات أقل.</string>
+    <string name="template_saved">تم الحفظ. أُضيفت %1$d عملية سابقة.</string>
+    <string name="no_unread">لا توجد رسائل غير مقروءة من هذا البنك.</string>
+    <string name="other_message">استخدم رسالة أخرى</string>
+
+    <string name="categories">التصنيفات</string>
+    <string name="rules">قواعد المتاجر</string>
+    <string name="new_category">تصنيف جديد</string>
+    <string name="category_name">الاسم</string>
+    <string name="rules_body">عندما تذكر العملية المتجر على اليمين، تذهب إلى التصنيف المقابل.</string>
+    <string name="src_builtin">مدمجة</string>
+    <string name="src_user">حدّدتها أنت</string>
+    <string name="src_learned">تعلّمها التطبيق منك</string>
+
+    <string name="settings">الإعدادات</string>
+    <string name="sec_money">المال</string>
+    <string name="payday_budget">الراتب والميزانية</string>
+    <string name="banks">الحسابات البنكية</string>
+    <string name="categories_rules">التصنيفات وقواعد المتاجر</string>
+    <string name="sec_privacy">الخصوصية</string>
+    <string name="notify_purchases">أعلمني بكل عملية شراء</string>
+    <string name="hide_amounts">إخفاء المبالغ في الإشعارات</string>
+    <string name="sec_app">التطبيق</string>
+    <string name="language">اللغة</string>
+    <string name="rescan">اقرأ الرسائل مجدداً</string>
+    <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.1</string>
+    <string name="payday_value">يوم %1$d</string>
+    <string name="payday_value_last">آخر يوم</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+</resources>

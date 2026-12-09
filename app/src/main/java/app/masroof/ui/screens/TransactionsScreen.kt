@@ -1,0 +1,91 @@
+package app.masroof.ui.screens
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import app.masroof.R
+import app.masroof.Routes
+import app.masroof.data.Repository
+import app.masroof.ui.CardBox
+import app.masroof.ui.SelectChip
+import app.masroof.ui.TopBar
+import app.masroof.ui.TxnRow
+import app.masroof.ui.label
+import app.masroof.ui.theme.C
+
+@Composable
+fun TransactionsScreen(nav: NavHostController) {
+    val repo = rememberRepo()
+    val all by remember { repo.dao.allTxns() }.collectAsState(initial = emptyList())
+    val cats by remember { repo.dao.categories() }.collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    var catFilter by remember { mutableStateOf<Long?>(null) }
+
+    val filtered = all.filter { t ->
+        (catFilter == null || t.categoryId == catFilter) &&
+            (query.isBlank() || t.merchant.contains(query, ignoreCase = true) ||
+                app.masroof.ui.Money.plain(t.amountMinor).contains(query))
+    }
+    val groups = filtered.groupBy { Repository.dayOf(it.time) }.toList()
+
+    Column(Modifier.fillMaxSize()) {
+        TopBar(stringResource(R.string.transactions), onBack = null)
+        OutlinedTextField(
+            value = query, onValueChange = { query = it },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            singleLine = true, shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SelectChip(stringResource(R.string.all_accounts), catFilter == null) { catFilter = null }
+            cats.forEach { c -> SelectChip(c.label(), catFilter == c.id) { catFilter = c.id } }
+        }
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
+            items(groups, key = { it.first.toString() }) { (day, list) ->
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 8.dp)) {
+                    Text(dayLabel(day), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("−" + app.masroof.ui.Money.plain(repo.spent(list)), fontSize = 13.sp, color = C.Muted)
+                }
+                CardBox(padding = 14) {
+                    list.forEachIndexed { i, t ->
+                        val cat = cats.firstOrNull { it.id == t.categoryId }
+                        TxnRow(
+                            cat.colorOr(), t.merchant, metaLine(t, cats), amountText(t), amountColor(t),
+                            onClick = { nav.navigate(Routes.txn(t.id)) }, showDivider = i < list.size - 1
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

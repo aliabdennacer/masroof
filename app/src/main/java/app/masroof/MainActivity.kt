@@ -1,0 +1,164 @@
+package app.masroof
+
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import app.masroof.ui.screens.AccountsScreen
+import app.masroof.ui.screens.AddExpenseScreen
+import app.masroof.ui.screens.BudgetsScreen
+import app.masroof.ui.screens.CategoriesScreen
+import app.masroof.ui.screens.HomeScreen
+import app.masroof.ui.screens.OnboardingScreen
+import app.masroof.ui.screens.ReviewScreen
+import app.masroof.ui.screens.SettingsScreen
+import app.masroof.ui.screens.SetupBudgetScreen
+import app.masroof.ui.screens.TeachScreen
+import app.masroof.ui.screens.TransactionScreen
+import app.masroof.ui.screens.TransactionsScreen
+import app.masroof.ui.theme.C
+import app.masroof.ui.theme.MasroofTheme
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val repo = (application as MasroofApp).repo
+        setContent {
+            MasroofTheme {
+                val nav = rememberNavController()
+                val start = remember { if (repo.settings.prefs.value.onboarded) Routes.HOME else Routes.ONBOARDING }
+                Root(nav, start)
+            }
+        }
+    }
+}
+
+object Routes {
+    const val ONBOARDING = "onboarding"
+    const val HOME = "home"
+    const val TRANSACTIONS = "transactions"
+    const val TXN = "txn/{id}"
+    const val ADD = "add"
+    const val BUDGETS = "budgets"
+    const val REVIEW = "review"
+    const val ACCOUNTS = "accounts"
+    const val TEACH = "teach/{sender}"
+    const val CATEGORIES = "categories"
+    const val SETTINGS = "settings"
+    const val SETUP = "setup"
+
+    fun txn(id: Long) = "txn/$id"
+    fun teach(sender: String) = "teach/${Uri.encode(sender)}"
+}
+
+private data class Tab(val route: String, val label: Int, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab(Routes.HOME, R.string.tab_home, Icons.Outlined.Home),
+    Tab(Routes.TRANSACTIONS, R.string.tab_transactions, Icons.Outlined.ReceiptLong),
+    Tab(Routes.BUDGETS, R.string.tab_budgets, Icons.Outlined.PieChart),
+    Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Outlined.Settings),
+)
+
+@Composable
+private fun Root(nav: NavHostController, start: String) {
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val showBar = tabs.any { it.route == route }
+
+    Scaffold(
+        containerColor = C.Ground,
+        bottomBar = { if (showBar) BottomBar(nav, route) },
+        floatingActionButton = {
+            if (showBar) {
+                FloatingActionButton(
+                    onClick = { nav.navigate(Routes.ADD) },
+                    containerColor = C.Lime, contentColor = C.Ink, shape = RoundedCornerShape(20.dp)
+                ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_expense), modifier = Modifier.size(26.dp)) }
+            }
+        },
+    ) { inner ->
+        Box(Modifier.padding(inner)) {
+            NavHost(nav, startDestination = start) {
+                composable(Routes.ONBOARDING) {
+                    OnboardingScreen(onDone = {
+                        nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                    })
+                }
+                composable(Routes.HOME) { HomeScreen(nav) }
+                composable(Routes.TRANSACTIONS) { TransactionsScreen(nav) }
+                composable(Routes.TXN, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+                    TransactionScreen(nav, it.arguments?.getLong("id") ?: 0L)
+                }
+                composable(Routes.ADD) { AddExpenseScreen(nav) }
+                composable(Routes.BUDGETS) { BudgetsScreen(nav) }
+                composable(Routes.REVIEW) { ReviewScreen(nav) }
+                composable(Routes.ACCOUNTS) { AccountsScreen(nav) }
+                composable(Routes.TEACH, arguments = listOf(navArgument("sender") { type = NavType.StringType })) {
+                    TeachScreen(nav, Uri.decode(it.arguments?.getString("sender") ?: ""))
+                }
+                composable(Routes.CATEGORIES) { CategoriesScreen(nav) }
+                composable(Routes.SETTINGS) { SettingsScreen(nav) }
+                composable(Routes.SETUP) { SetupBudgetScreen(onDone = { nav.popBackStack() }, showBack = true, onBack = { nav.popBackStack() }) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(nav: NavHostController, route: String?) {
+    NavigationBar(containerColor = Color.White) {
+        tabs.forEach { tab ->
+            NavigationBarItem(
+                selected = route == tab.route,
+                onClick = {
+                    if (route != tab.route) nav.navigate(tab.route) {
+                        popUpTo(Routes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(stringResource(tab.label)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = C.Ink, selectedTextColor = C.Ink, indicatorColor = C.LimeSoft,
+                    unselectedIconColor = C.Muted, unselectedTextColor = C.Muted
+                )
+            )
+        }
+    }
+}
