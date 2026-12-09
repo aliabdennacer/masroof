@@ -28,16 +28,35 @@ class NotificationReader : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName) return
+        runCatching { handle(sbn) }.onFailure { e ->
+            log(applicationContext, appLabel(sbn.packageName), "", e.javaClass.simpleName + ": " + (e.message ?: ""), sbn.postTime, "error")
+        }
+    }
+
+    private fun handle(sbn: StatusBarNotification) {
         val n = sbn.notification ?: return
+        val extras = n.extras ?: return
+        // Masroof's own test notification: proves the reader is receiving, nothing is added.
+        if (sbn.packageName == packageName) {
+            if (extras.getBoolean(EXTRA_TEST)) {
+                log(applicationContext, "Masroof", "", "", sbn.postTime, "test_ok")
+                runCatching { cancelNotification(sbn.key) }
+            }
+            return
+        }
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         if (n.flags and Notification.FLAG_ONGOING_EVENT != 0) return
-        val extras = n.extras ?: return
 
         fun cs(key: String) = extras.getCharSequence(key)?.toString()?.trim().orEmpty()
         val title = SmsParser.normalize(cs(Notification.EXTRA_TITLE_BIG).ifBlank { cs(Notification.EXTRA_TITLE) })
         val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n") { it.toString() }.orEmpty()
-        val mainText = cs(Notification.EXTRA_BIG_TEXT).ifBlank { cs(Notification.EXTRA_TEXT) }.ifBlank { lines }
+        // Chat-style notifications (Google Messages, Samsung Messages) keep the latest message here.
+        val lastMessage = runCatching {
+            @Suppress("DEPRECATION")
+            val arr = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+            (arr?.lastOrNull() as? android.os.Bundle)?.getCharSequence("text")?.toString()
+        }.getOrNull().orEmpty()
+        val mainText = cs(Notification.EXTRA_BIG_TEXT).ifBlank { cs(Notification.EXTRA_TEXT) }.ifBlank { lastMessage }.ifBlank { lines }
         val sub = cs(Notification.EXTRA_SUB_TEXT)
         val text = SmsParser.normalize(listOf(mainText, sub).filter { it.isNotBlank() }.distinct().joinToString(" · "))
         if (text.isEmpty() && title.isEmpty()) return
@@ -45,10 +64,15 @@ class NotificationReader : NotificationListenerService() {
         val pkg = sbn.packageName
         val isMessages = pkg in MESSAGING_APPS
         val all = "$title $text"
+        val hasAmount = SmsParser.firstAmount(all) != null
         // Play services posts lots of things; only its notifications with an amount count as Wallet taps.
-        val isWallet = pkg in WALLET_APPS && (pkg != "com.google.android.gms" || SmsParser.firstAmount(all) != null)
-        // Quick filter so we only look at money notifications. Payment apps always get a look.
-        if (!isWallet && !SmsParser.isLikelyFinancial(text) && !SmsParser.isLikelyFinancial(all)) return
+        val isWallet = pkg in WALLET_APPS && (pkg != "com.google.android.gms" || hasAmount)
+        val financial = SmsParser.isLikelyFinancial(text) || SmsParser.isLikelyFinancial(all)
+        if (!isWallet && !financial) {
+            // Note that a message arrived, without keeping its words: it may be personal.
+            if (isMessages) log(applicationContext, appLabel(pkg), title, "", sbn.postTime, "not_money")
+            return
+        }
 
         val sender = when {
             isMessages -> title.ifBlank { appLabel(pkg) }
@@ -57,18 +81,26 @@ class NotificationReader : NotificationListenerService() {
         }
         val app = applicationContext as MasroofApp
         app.appScope.launch {
-            val result = app.repo.ingestNotification(
-                sender = sender,
-                title = title,
-                body = text.ifBlank { title },
-                time = sbn.postTime,
-                key = sbn.key,
-                assumePurchase = isWallet,
-            )
-            if (isWallet || !isMessages) {
-                log(applicationContext, sender, title, text, sbn.postTime, if (result.txn != null) "added" else if (SmsParser.firstAmount(all) == null) "no_amount" else "skipped")
+            val result = runCatching {
+                app.repo.ingestNotification(
+                    sender = sender,
+                    title = title,
+                    body = text.ifBlank { title },
+                    time = sbn.postTime,
+                    key = sbn.key,
+                    assumePurchase = isWallet,
+                )
+            }.getOrElse { e ->
+                log(applicationContext, sender, title, e.javaClass.simpleName + ": " + (e.message ?: ""), sbn.postTime, "error")
+                return@launch
             }
-            result.txn?.let { Notifier.purchase(applicationContext, app.repo, it, result.categoryName) }
+            log(applicationContext, if (isMessages) "$sender · ${appLabel(pkg)}" else sender, title, text, sbn.postTime,
+                when {
+                    result.txn != null -> "added"
+                    !hasAmount -> "no_amount"
+                    else -> "skipped"
+                })
+            result.txn?.let { runCatching { Notifier.purchase(applicationContext, app.repo, it, result.categoryName) } }
         }
     }
 
@@ -87,6 +119,24 @@ class NotificationReader : NotificationListenerService() {
 
     companion object {
         @Volatile var connected = false
+        const val EXTRA_TEST = "masroof_test"
+        private const val TEST_CHANNEL = "test"
+
+        /** Posts a harmless notification that the reader should see within a second. */
+        fun sendTest(context: Context) {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(android.app.NotificationChannel(TEST_CHANNEL, "Test", android.app.NotificationManager.IMPORTANCE_LOW))
+            }
+            val n = androidx.core.app.NotificationCompat.Builder(context, TEST_CHANNEL)
+                .setSmallIcon(app.masroof.R.drawable.ic_launcher_foreground)
+                .setContentTitle("Masroof test")
+                .setContentText("QAR 1.00 test purchase")
+                .setTimeoutAfter(10_000)
+                .setExtras(android.os.Bundle().apply { putBoolean(EXTRA_TEST, true) })
+                .build()
+            runCatching { nm.notify(9911, n) }
+        }
 
         val MESSAGING_APPS = setOf(
             "com.google.android.apps.messaging",

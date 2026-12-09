@@ -167,7 +167,7 @@
     <string name="language">اللغة</string>
     <string name="rescan">اقرأ الرسائل مجدداً</string>
     <string name="rescan_done">وجدنا %1$d عملية جديدة</string>
-    <string name="about">مفتوح المصدر · الإصدار 0.5</string>
+    <string name="about">مفتوح المصدر · الإصدار 0.5.1</string>
     <string name="payday_value">يوم %1$d</string>
     <string name="payday_value_last">آخر يوم</string>
     <string name="lang_en">English</string>
@@ -533,4 +533,21 @@
     <string name="w_which_category">التصنيف</string>
     <string name="w_which_goal">الهدف</string>
     <string name="w_how_many">العدد</string>
+    <string name="pay_connected">القارئ يعمل</string>
+    <string name="pay_yes">نعم</string>
+    <string name="pay_no">لا</string>
+    <string name="pay_test">إرسال إشعار تجريبي</string>
+    <string name="pay_test_wait">جارٍ التحقق…</string>
+    <string name="pay_test_ok">يعمل. يستطيع مصروف قراءة الإشعارات على هذا الهاتف.</string>
+    <string name="pay_test_no_post">مصروف غير مسموح له بعرض الإشعارات، لذلك لا يستطيع إرسال تجربة. اسمح بالإشعارات من معلومات التطبيق ثم حاول مجدداً.</string>
+    <string name="pay_test_fail">لم يرَ مصروف الإشعار التجريبي. أوقف أندرويد القارئ. جرّب الخطوات أدناه.</string>
+    <string name="pay_fix_title">إعادة تشغيل القارئ</string>
+    <string name="pay_fix_1">افتح الوصول للإشعارات، أوقف مصروف ثم فعّله مجدداً.</string>
+    <string name="pay_fix_2">إن كان المفتاح رمادياً، افتح معلومات التطبيق، اضغط ⋮ في الأعلى، اختر السماح بالإعدادات المقيدة، ثم حاول مجدداً.</string>
+    <string name="pay_fix_3">في معلومات التطبيق › البطارية، اختر غير مقيد حتى لا يوقف الهاتف مصروف في الخلفية.</string>
+    <string name="pay_fix_4">أعد تشغيل الهاتف، افتح مصروف، وأرسل التجربة مجدداً.</string>
+    <string name="pay_open_app_info">فتح معلومات التطبيق</string>
+    <string name="pay_o_test">وصلت التجربة</string>
+    <string name="pay_o_not_money">رسالة، ليست عملية شراء</string>
+    <string name="pay_o_error">خطأ أثناء القراءة</string>
 </resources>

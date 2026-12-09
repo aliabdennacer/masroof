@@ -167,7 +167,7 @@
     <string name="language">Language</string>
     <string name="rescan">Read messages again</string>
     <string name="rescan_done">%1$d new purchases found</string>
-    <string name="about">Open source · version 0.5</string>
+    <string name="about">Open source · version 0.5.1</string>
     <string name="payday_value">Day %1$d</string>
     <string name="payday_value_last">Last day</string>
     <string name="lang_en">English</string>
@@ -533,4 +533,21 @@
     <string name="w_which_category">Category</string>
     <string name="w_which_goal">Goal</string>
     <string name="w_how_many">How many</string>
+    <string name="pay_connected">Reader is running</string>
+    <string name="pay_yes">Yes</string>
+    <string name="pay_no">No</string>
+    <string name="pay_test">Send a test notification</string>
+    <string name="pay_test_wait">Checking…</string>
+    <string name="pay_test_ok">It works. Masroof can read notifications on this phone.</string>
+    <string name="pay_test_no_post">Masroof isn\'t allowed to show notifications, so it can\'t send a test. Allow notifications for Masroof in App info, then try again.</string>
+    <string name="pay_test_fail">Masroof didn\'t see the test. Android has stopped the reader. Try the steps below.</string>
+    <string name="pay_fix_title">Get the reader working again</string>
+    <string name="pay_fix_1">Open notification access, turn Masroof off, then turn it on again.</string>
+    <string name="pay_fix_2">If the switch is greyed out, open App info, tap ⋮ in the top corner, choose Allow restricted settings, then try again.</string>
+    <string name="pay_fix_3">In App info › Battery, choose Unrestricted so the phone doesn\'t stop Masroof in the background.</string>
+    <string name="pay_fix_4">Restart the phone, open Masroof, and send the test again.</string>
+    <string name="pay_open_app_info">Open App info</string>
+    <string name="pay_o_test">Test received</string>
+    <string name="pay_o_not_money">Message, not a purchase</string>
+    <string name="pay_o_error">Error while reading</string>
 </resources>

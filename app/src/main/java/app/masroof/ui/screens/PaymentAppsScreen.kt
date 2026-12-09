@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import app.masroof.ui.SecondaryButton
 import app.masroof.ui.SectionLabel
 import app.masroof.ui.TopBar
 import app.masroof.ui.theme.C
+import kotlinx.coroutines.launch
 
 /** Which tap-to-pay apps Masroof can read, and what it saw from them recently. */
 @Composable
@@ -46,8 +48,12 @@ fun PaymentAppsScreen(nav: NavController) {
     var enabled by remember { mutableStateOf(NotificationReader.isEnabled(context)) }
     var seen by remember { mutableStateOf(NotificationReader.recent(context)) }
     val wallets = remember { NotificationReader.installedWallets(context) }
+    var connected by remember { mutableStateOf(NotificationReader.connected) }
+    var testState by remember { mutableStateOf(0) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         enabled = NotificationReader.isEnabled(context)
+        connected = NotificationReader.connected
         seen = NotificationReader.recent(context)
     }
 
@@ -61,13 +67,61 @@ fun PaymentAppsScreen(nav: NavController) {
                 if (enabled) Pill(stringResource(R.string.status_on), C.LimeSoft, C.LimeInk)
                 else Pill(stringResource(R.string.status_off), C.WarnSoft, C.Warn)
             }
-            Spacer(Modifier.height(10.dp))
+            if (enabled) {
+                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.pay_connected), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    if (connected) Pill(stringResource(R.string.pay_yes), C.LimeSoft, C.LimeInk)
+                    else Pill(stringResource(R.string.pay_no), C.WarnSoft, C.Warn)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             if (!enabled) {
                 PrimaryButton(stringResource(R.string.pay_turn_on), {
                     context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }, Modifier.fillMaxWidth())
             } else {
+                PrimaryButton(stringResource(R.string.pay_test), {
+                    if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                        testState = 3
+                    } else {
+                        testState = 1
+                        val started = System.currentTimeMillis()
+                        NotificationReader.sendTest(context)
+                        scope.launch {
+                            repeat(10) {
+                                kotlinx.coroutines.delay(500)
+                                seen = NotificationReader.recent(context)
+                                if (seen.any { it.outcome == "test_ok" && it.time >= started - 1000 }) { testState = 2; return@launch }
+                            }
+                            testState = 4
+                            connected = NotificationReader.connected
+                        }
+                    }
+                }, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
                 SecondaryButton(stringResource(R.string.pay_reconnect), { NotificationReader.rebind(context) }, Modifier.fillMaxWidth())
+            }
+            when (testState) {
+                1 -> Text(stringResource(R.string.pay_test_wait), fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(top = 10.dp))
+                2 -> Text(stringResource(R.string.pay_test_ok), fontSize = 13.sp, color = C.Good, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
+                3 -> Text(stringResource(R.string.pay_test_no_post), fontSize = 13.sp, color = C.Warn, modifier = Modifier.padding(top = 10.dp))
+                4 -> Text(stringResource(R.string.pay_test_fail), fontSize = 13.sp, color = C.Warn, modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+
+        if (enabled && (testState == 4 || !connected)) {
+            SectionLabel(stringResource(R.string.pay_fix_title))
+            CardBox {
+                listOf(R.string.pay_fix_1, R.string.pay_fix_2, R.string.pay_fix_3, R.string.pay_fix_4).forEachIndexed { i, r ->
+                    Row(Modifier.padding(top = if (i == 0) 0.dp else 10.dp)) {
+                        Text("${i + 1}.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(22.dp))
+                        Text(stringResource(r), fontSize = 14.sp, color = C.Ink)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(stringResource(R.string.pay_open_app_info), {
+                    context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }, Modifier.fillMaxWidth())
             }
         }
 
@@ -116,6 +170,9 @@ fun PaymentAppsScreen(nav: NavController) {
                         Text(listOf(s.title, s.text).filter { it.isNotBlank() }.joinToString(" — "), fontSize = 13.sp, color = C.Muted, maxLines = 3)
                         val (label, good) = when (s.outcome) {
                             "added" -> R.string.pay_o_added to true
+                            "test_ok" -> R.string.pay_o_test to true
+                            "not_money" -> R.string.pay_o_not_money to false
+                            "error" -> R.string.pay_o_error to false
                             "no_amount" -> R.string.pay_o_no_amount to false
                             else -> R.string.pay_o_skipped to false
                         }
