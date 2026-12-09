@@ -365,8 +365,22 @@ fun SetupBudgetScreen(onDone: () -> Unit, showBack: Boolean, onBack: () -> Unit)
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.budget_hint, app.masroof.ui.Money.format(average)), fontSize = 13.sp, color = C.Muted)
         }
+        Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.spending_style), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        var style by remember { mutableIntStateOf(prefs.style) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to R.string.style_strict, 1 to R.string.style_balanced, 2 to R.string.style_track).forEach { (v, l) ->
+                app.masroof.ui.SelectChip(stringResource(l), style == v) { style = v }
+            }
+        }
+        Text(
+            stringResource(listOf(R.string.style_strict_sub, R.string.style_balanced_sub, R.string.style_track_sub)[style]),
+            fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 6.dp)
+        )
         Spacer(Modifier.height(28.dp))
         PrimaryButton(stringResource(R.string.start_tracking), onClick = {
+            repo.settings.update { it.copy(style = style, budgetWarnings = style != 2, dailySummary = if (style == 0) true else it.dailySummary) }
             val wasOnboarded = repo.settings.prefs.value.onboarded
             repo.settings.update {
                 it.copy(

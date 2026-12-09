@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 /** Shared timings so every motion in the app feels like one family. */
@@ -65,5 +66,6 @@ fun AnimatedAmount(minor: Long, color: Color, fontSize: TextUnit, modifier: Modi
     val value = remember { Animatable(0f) }
     LaunchedEffect(minor) { value.animateTo(minor.toFloat(), tween(Motion.LONG, easing = Motion.Ease)) }
     val shown = if (value.value.toLong() == minor) minor else (value.value.toLong() / 100) * 100
-    Text(Money.plain(shown, compact = true), color = color, fontSize = fontSize, fontWeight = FontWeight.SemiBold, modifier = modifier)
+    Text(Money.plain(shown, compact = true), color = color, fontSize = fontSize, fontWeight = FontWeight.SemiBold, modifier = modifier,
+        fontFamily = app.masroof.ui.theme.Fonts.Display, letterSpacing = (-1).sp)
 }

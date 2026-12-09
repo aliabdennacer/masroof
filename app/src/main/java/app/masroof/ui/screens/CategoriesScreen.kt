@@ -50,6 +50,7 @@ import app.masroof.ui.SelectChip
 import app.masroof.ui.TopBar
 import app.masroof.ui.label
 import app.masroof.ui.theme.C
+import app.masroof.ui.pressable
 import kotlinx.coroutines.launch
 
 @Composable
@@ -70,17 +71,20 @@ fun CategoriesScreen(nav: NavHostController) {
         Spacer(Modifier.height(12.dp))
         if (tab == 0) {
             CardBox(Modifier.padding(horizontal = 16.dp)) {
-                cats.forEachIndexed { i, c ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(14.dp).clip(RoundedCornerShape(5.dp)).background(Color(c.color)))
+                val ordered = cats.filter { it.parentId == null }.flatMap { p -> listOf(p) + cats.filter { it.parentId == p.id } } + cats.filter { c -> c.parentId != null && cats.none { it.id == c.parentId } }
+                ordered.forEachIndexed { i, c ->
+                    Row(Modifier.fillMaxWidth().pressable { nav.navigate(app.masroof.Routes.categoryEdit(c.id)) }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        if (c.parentId != null) Spacer(Modifier.width(20.dp))
+                        app.masroof.ui.IconTile(c.icon, Color(c.color), 34)
                         Spacer(Modifier.width(12.dp))
-                        Text(c.label(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(c.label() + if (c.hidden) "  ·  " + stringResource(R.string.hidden) else "", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         Text("${rules.count { it.categoryId == c.id }}", fontSize = 12.sp, color = C.Muted)
                     }
-                    if (i < cats.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Divider))
+                    if (i < ordered.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Divider))
                 }
             }
-            SecondaryButton("+ " + stringResource(R.string.new_category), onClick = { adding = true }, modifier = Modifier.padding(16.dp))
+            SecondaryButton("+ " + stringResource(R.string.new_category), onClick = { nav.navigate(app.masroof.Routes.categoryEdit(0)) }, modifier = Modifier.padding(16.dp))
         } else {
             Text(stringResource(R.string.rules_body), fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 20.dp))
             Spacer(Modifier.height(10.dp))

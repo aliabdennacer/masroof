@@ -112,4 +112,115 @@ interface MasroofDao {
 
     @Query("DELETE FROM unread_sms WHERE id = :id")
     suspend fun deleteUnread(id: Long)
+
+    // Smart rules
+    @Query("SELECT * FROM smart_rules ORDER BY id")
+    fun smartRules(): Flow<List<SmartRule>>
+
+    @Query("SELECT * FROM smart_rules WHERE enabled = 1")
+    suspend fun smartRulesNow(): List<SmartRule>
+
+    @Upsert
+    suspend fun putSmartRule(r: SmartRule)
+
+    @Delete
+    suspend fun deleteSmartRule(r: SmartRule)
+
+    // Category editing
+    @Delete
+    suspend fun deleteCategory(c: Category)
+
+    @Query("UPDATE transactions SET categoryId = :to WHERE categoryId = :from")
+    suspend fun moveTxns(from: Long, to: Long)
+
+    @Query("UPDATE rules SET categoryId = :to WHERE categoryId = :from")
+    suspend fun moveRules(from: Long, to: Long)
+
+    @Query("UPDATE categories SET parentId = NULL WHERE parentId = :id")
+    suspend fun detachChildren(id: Long)
+
+    // Goals
+    @Query("SELECT * FROM goals ORDER BY sort, id")
+    fun goals(): Flow<List<Goal>>
+
+    @Query("SELECT * FROM goals ORDER BY sort, id")
+    suspend fun goalsNow(): List<Goal>
+
+    @Upsert
+    suspend fun putGoal(g: Goal)
+
+    @Delete
+    suspend fun deleteGoal(g: Goal)
+
+    // Bills
+    @Query("SELECT * FROM bills WHERE dismissed = 0 ORDER BY confirmed, dayOfMonth")
+    fun bills(): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bills")
+    suspend fun billsNow(): List<Bill>
+
+    @Upsert
+    suspend fun putBill(b: Bill)
+
+    @Delete
+    suspend fun deleteBill(b: Bill)
+
+    // Seasons
+    @Query("SELECT * FROM seasons ORDER BY id")
+    fun seasons(): Flow<List<SeasonPlan>>
+
+    @Query("SELECT COUNT(*) FROM seasons")
+    suspend fun seasonCount(): Int
+
+    @Upsert
+    suspend fun putSeason(s: SeasonPlan)
+
+    // Backup
+    @Query("SELECT * FROM transactions")
+    suspend fun allTxnsNow(): List<Txn>
+
+    @Query("SELECT * FROM accounts")
+    suspend fun accountsNow(): List<Account>
+
+    @Query("SELECT * FROM templates")
+    suspend fun templatesNow(): List<BankTemplate>
+
+    @Query("SELECT * FROM seasons")
+    suspend fun seasonsNow(): List<SeasonPlan>
+
+    @Query("SELECT * FROM smart_rules")
+    suspend fun allSmartRulesNow(): List<SmartRule>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreTxns(list: List<Txn>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreCategories(list: List<Category>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreRules(list: List<Rule>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreAccounts(list: List<Account>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreTemplates(list: List<BankTemplate>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreGoals(list: List<Goal>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreBills(list: List<Bill>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreSeasons(list: List<SeasonPlan>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restoreSmartRules(list: List<SmartRule>)
+
+    @Query("SELECT * FROM transactions WHERE kind = 'SENT_HOME' ORDER BY time DESC")
+    fun sentHome(): Flow<List<Txn>>
+
+    @Query("SELECT * FROM transactions WHERE time >= :from ORDER BY time DESC")
+    fun txnsSince(from: Long): Flow<List<Txn>>
 }

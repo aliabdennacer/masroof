@@ -99,15 +99,48 @@ object C {
     val SwitchThumb: Color @Composable @ReadOnlyComposable get() = OnPrimary
 }
 
-private val type = Typography(
-    headlineLarge = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp),
-    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 17.sp),
-    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun variable(res: Int, w: Int) = androidx.compose.ui.text.font.Font(
+    res, FontWeight(w), variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(w))
+)
+
+/** Inter for text, as in the design. */
+val Inter = androidx.compose.ui.text.font.FontFamily(
+    variable(app.masroof.R.font.inter, 400), variable(app.masroof.R.font.inter, 500),
+    variable(app.masroof.R.font.inter, 600), variable(app.masroof.R.font.inter, 700),
+)
+
+/** Space Grotesk for headings and big numbers. */
+val Grotesk = androidx.compose.ui.text.font.FontFamily(
+    variable(app.masroof.R.font.space_grotesk, 500), variable(app.masroof.R.font.space_grotesk, 600), variable(app.masroof.R.font.space_grotesk, 700),
+)
+
+/** IBM Plex Sans Arabic for everything in Arabic. */
+val PlexArabic = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(app.masroof.R.font.plex_arabic_regular, FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(app.masroof.R.font.plex_arabic_medium, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(app.masroof.R.font.plex_arabic_semibold, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(app.masroof.R.font.plex_arabic_bold, FontWeight.Bold),
+)
+
+/** Font for headings and large figures in the current language. */
+val LocalDisplayFont = staticCompositionLocalOf { Grotesk }
+
+/** Display font for headings and amounts. */
+object Fonts {
+    val Display: androidx.compose.ui.text.font.FontFamily @Composable @ReadOnlyComposable get() = LocalDisplayFont.current
+}
+
+private fun typeFor(body: androidx.compose.ui.text.font.FontFamily, display: androidx.compose.ui.text.font.FontFamily) = Typography(
+    headlineLarge = TextStyle(fontFamily = display, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp),
+    headlineMedium = TextStyle(fontFamily = display, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
+    titleLarge = TextStyle(fontFamily = body, fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontFamily = body, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontFamily = body, fontSize = 16.sp, lineHeight = 23.sp),
+    bodyMedium = TextStyle(fontFamily = body, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = body, fontSize = 12.sp, lineHeight = 17.sp),
+    labelLarge = TextStyle(fontFamily = body, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+    labelMedium = TextStyle(fontFamily = body, fontSize = 12.sp, fontWeight = FontWeight.Medium),
 )
 
 /** [themeMode]: 0 = follow the phone, 1 = light, 2 = dark. */
@@ -130,7 +163,13 @@ fun MasroofTheme(themeMode: Int = 0, accentId: String = "lime", content: @Compos
         background = p.ground, onBackground = p.ink, surface = p.card, onSurface = p.ink,
         surfaceVariant = p.divider, onSurfaceVariant = p.muted, outline = p.line, error = p.warn,
     )
-    CompositionLocalProvider(LocalPalette provides p) {
-        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+    val arabic = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"
+    val body = if (arabic) PlexArabic else Inter
+    val display = if (arabic) PlexArabic else Grotesk
+    CompositionLocalProvider(LocalPalette provides p, LocalDisplayFont provides display) {
+        MaterialTheme(colorScheme = scheme, typography = typeFor(body, display)) {
+            // Plain Text() picks up the body font too.
+            CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides TextStyle(fontFamily = body), content = content)
+        }
     }
 }

@@ -88,6 +88,24 @@ fun AccountsScreen(nav: NavHostController) {
                     }
                 }
             }
+            var adding by remember { androidx.compose.runtime.mutableStateOf(false) }
+            app.masroof.ui.SecondaryButton("+ " + stringResource(R.string.add_cash_account), onClick = { adding = true })
+            if (adding) {
+                var name by remember { androidx.compose.runtime.mutableStateOf("") }
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { adding = false },
+                    title = { Text(stringResource(R.string.add_cash_account)) },
+                    text = { androidx.compose.material3.OutlinedTextField(name, { name = it.take(24) }, label = { Text(stringResource(R.string.category_name)) }, singleLine = true) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            val n = name.trim()
+                            if (n.isNotEmpty()) scope.launch { repo.dao.upsertAccount(app.masroof.data.Account(sender = "WALLET:" + n.uppercase(), displayName = n, kind = "WALLET")) }
+                            adding = false
+                        }) { Text(stringResource(R.string.add)) }
+                    },
+                    dismissButton = { androidx.compose.material3.TextButton(onClick = { adding = false }) { Text(stringResource(R.string.cancel)) } },
+                )
+            }
             CardBox {
                 ToggleRow(stringResource(R.string.ignore_transfers), stringResource(R.string.ignore_transfers_sub), prefs.ignoreOwnTransfers) { v ->
                     repo.settings.update { it.copy(ignoreOwnTransfers = v) }

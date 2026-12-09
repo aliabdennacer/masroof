@@ -1,144 +1,184 @@
 package app.masroof.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.widget.Toast
+import android.content.Intent
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.layout.Column
+import androidx.biometric.BiometricManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import app.masroof.ui.SelectChip
-import app.masroof.ui.pressable
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
 import app.masroof.R
 import app.masroof.Routes
-import app.masroof.sms.SmsImporter
+import app.masroof.sms.NotificationReader
+import app.masroof.sms.Notifier
 import app.masroof.ui.CardBox
 import app.masroof.ui.NavRow
 import app.masroof.ui.SectionLabel
+import app.masroof.ui.SelectChip
 import app.masroof.ui.ToggleRow
 import app.masroof.ui.TopBar
 import app.masroof.ui.isArabic
+import app.masroof.ui.pressable
+import app.masroof.ui.theme.Accents
 import app.masroof.ui.theme.C
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsScreen(nav: NavHostController) {
     val context = LocalContext.current
     val repo = rememberRepo()
-    val scope = rememberCoroutineScope()
     val prefs by repo.settings.prefs.collectAsState()
     val accounts by remember { repo.dao.accounts() }.collectAsState(initial = emptyList())
     val rules by remember { repo.dao.rules() }.collectAsState(initial = emptyList())
+    val smart by remember { repo.dao.smartRules() }.collectAsState(initial = emptyList())
     val arabic = isArabic()
+    var notifOn by remember { mutableStateOf(NotificationReader.isEnabled(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notifOn = NotificationReader.isEnabled(context) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
-        TopBar(stringResource(R.string.settings), onBack = null)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+        TopBar(stringResource(R.string.settings), onBack = { nav.popBackStack() })
 
-        var smsOn by remember { mutableStateOf(false) }
-        var notifOn by remember { mutableStateOf(false) }
-        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-            smsOn = ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-            notifOn = app.masroof.sms.NotificationReader.isEnabled(context)
-        }
         SectionLabel(stringResource(R.string.sec_sources))
         CardBox(padding = 14) {
             NavRow(stringResource(R.string.src_notifications), stringResource(if (notifOn) R.string.status_on else R.string.status_off), {
-                context.startActivity(
-                    android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }, showDivider = false)
+                context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+            NavRow(stringResource(R.string.banks), "${accounts.size}", { nav.navigate(Routes.ACCOUNTS) }, showDivider = false)
         }
 
         SectionLabel(stringResource(R.string.sec_money))
         CardBox(padding = 14) {
-            NavRow(stringResource(R.string.banks), "${accounts.size}", { nav.navigate(Routes.ACCOUNTS) })
             NavRow(
                 stringResource(R.string.payday_budget),
-                if (prefs.payday >= 29) stringResource(R.string.payday_value_last) else stringResource(R.string.payday_value, prefs.payday),
+                if (prefs.cycleType != 0) null else if (prefs.payday >= 29) stringResource(R.string.payday_value_last) else stringResource(R.string.payday_value, prefs.payday),
                 { nav.navigate(Routes.SETUP) }
             )
+            Text(stringResource(R.string.cycle), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0 to R.string.cycle_month, 1 to R.string.cycle_week, 2 to R.string.cycle_2weeks).forEach { (v, l) ->
+                    SelectChip(stringResource(l), prefs.cycleType == v) {
+                        repo.settings.update { it.copy(cycleType = v, biweeklyAnchor = if (v == 2 && it.biweeklyAnchor == 0L) java.time.LocalDate.now().toEpochDay() else it.biweeklyAnchor) }
+                    }
+                }
+            }
+            AnimatedVisibility(prefs.cycleType == 1) {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (1..7).forEach { d ->
+                        SelectChip(java.time.DayOfWeek.of(d).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), prefs.weekStart == d) {
+                            repo.settings.update { it.copy(weekStart = d) }
+                        }
+                    }
+                }
+            }
+            Text(stringResource(R.string.currency), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("QAR", "SAR", "AED", "KWD", "BHD", "OMR", "MAD", "EGP", "USD", "EUR").forEach { c ->
+                    SelectChip(c, prefs.currency == c) { repo.settings.update { it.copy(currency = c) } }
+                }
+            }
+            Text(stringResource(R.string.spending_style), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0 to R.string.style_strict, 1 to R.string.style_balanced, 2 to R.string.style_track).forEach { (v, l) ->
+                    SelectChip(stringResource(l), prefs.style == v) { repo.settings.update { it.copy(style = v, budgetWarnings = v != 2) } }
+                }
+            }
+            Text(
+                stringResource(listOf(R.string.style_strict_sub, R.string.style_balanced_sub, R.string.style_track_sub)[prefs.style.coerceIn(0, 2)]),
+                fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)
+            )
             NavRow(stringResource(R.string.categories_rules), "${rules.size}", { nav.navigate(Routes.CATEGORIES) })
+            NavRow(stringResource(R.string.smart_rules), "${smart.size}", { nav.navigate(Routes.SMART_RULES) })
             NavRow(stringResource(R.string.review_title), null, { nav.navigate(Routes.REVIEW) }, showDivider = false)
         }
 
+        SectionLabel(stringResource(R.string.planning))
+        PlanningGrid(nav)
+
         SectionLabel(stringResource(R.string.sec_appearance))
         CardBox(padding = 14) {
-            Text(stringResource(R.string.theme), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.theme), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0 to R.string.theme_system, 1 to R.string.theme_light, 2 to R.string.theme_dark).forEach { (mode, label) ->
                     SelectChip(stringResource(label), prefs.themeMode == mode) { repo.settings.update { it.copy(themeMode = mode) } }
                 }
             }
-            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.accent), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.accent), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                app.masroof.ui.theme.Accents.forEach { a ->
+                Accents.forEach { a ->
                     val selected = prefs.accent == a.id
-                    val ring by androidx.compose.animation.core.animateDpAsState(if (selected) 3.dp else 0.dp, label = "ring")
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(a.color)
-                            .border(ring, C.Ink, CircleShape)
-                            .pressable { repo.settings.update { it.copy(accent = a.id) } }
-                    )
+                    val ring by animateDpAsState(if (selected) 3.dp else 0.dp, label = "ring")
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(a.color).border(ring, C.Ink, CircleShape)
+                        .pressable { repo.settings.update { it.copy(accent = a.id) } })
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            NavRow(stringResource(R.string.customise_home), null, { nav.navigate(Routes.HOME_CARDS) }, showDivider = false)
         }
 
         SectionLabel(stringResource(R.string.sec_notifications))
         CardBox(padding = 14) {
             ToggleRow(stringResource(R.string.purchase_alerts), null, prefs.notifyPurchases) { v -> repo.settings.update { it.copy(notifyPurchases = v) } }
-            ToggleRow(stringResource(R.string.budget_warnings), stringResource(R.string.budget_warnings_sub), prefs.budgetWarnings) { v ->
-                repo.settings.update { it.copy(budgetWarnings = v) }
-            }
+            ToggleRow(stringResource(R.string.budget_warnings), stringResource(R.string.budget_warnings_sub), prefs.budgetWarnings) { v -> repo.settings.update { it.copy(budgetWarnings = v) } }
             ToggleRow(stringResource(R.string.daily_summary), stringResource(R.string.daily_summary_sub), prefs.dailySummary) { v ->
                 repo.settings.update { it.copy(dailySummary = v) }
-                app.masroof.sms.Notifier.scheduleSummary(context, v, prefs.summaryHour)
+                Notifier.scheduleSummary(context, v, prefs.summaryHour)
             }
-            androidx.compose.animation.AnimatedVisibility(prefs.dailySummary) {
+            AnimatedVisibility(prefs.dailySummary) {
                 Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(19, 20, 21, 22).forEach { h ->
                         SelectChip("$h:00", prefs.summaryHour == h) {
                             repo.settings.update { it.copy(summaryHour = h) }
-                            app.masroof.sms.Notifier.scheduleSummary(context, true, h)
+                            Notifier.scheduleSummary(context, true, h)
                         }
                     }
                 }
             }
-            ToggleRow(stringResource(R.string.quiet_hours), stringResource(R.string.quiet_hours_sub), prefs.quietHours) { v ->
-                repo.settings.update { it.copy(quietHours = v) }
+            ToggleRow(stringResource(R.string.quiet_hours), stringResource(R.string.quiet_hours_sub), prefs.quietHours) { v -> repo.settings.update { it.copy(quietHours = v) } }
+        }
+
+        SectionLabel(stringResource(R.string.sec_privacy))
+        CardBox(padding = 14) {
+            val canLock = BiometricManager.from(context).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+            ToggleRow(stringResource(R.string.app_lock), stringResource(if (canLock) R.string.app_lock_sub else R.string.app_lock_unavailable), prefs.appLock && canLock) { v ->
+                if (canLock) repo.settings.update { it.copy(appLock = v) }
             }
             ToggleRow(stringResource(R.string.hide_amounts), null, prefs.hideAmounts) { v -> repo.settings.update { it.copy(hideAmounts = v) } }
+            NavRow(stringResource(R.string.backup_title), null, { nav.navigate(Routes.BACKUP) }, showDivider = false)
         }
 
         SectionLabel(stringResource(R.string.sec_app))

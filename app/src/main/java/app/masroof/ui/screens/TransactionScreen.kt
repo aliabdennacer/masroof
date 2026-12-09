@@ -106,6 +106,40 @@ fun TransactionScreen(nav: NavHostController, id: Long) {
                 Text(stringResource(R.string.my_share_hint), fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp, start = 4.dp))
             }
 
+            Text(stringResource(R.string.tags), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+            var newTag by remember { mutableStateOf("") }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                t.tagList.forEach { tg ->
+                    SelectChip("#$tg  ✕", true) { scope.launch { repo.dao.updateTxn(t.copy(tags = (t.tagList - tg).joinToString(","))) } }
+                }
+            }
+            androidx.compose.material3.OutlinedTextField(
+                newTag, { newTag = it.take(24).replace(" ", "-").replace(",", "").removePrefix("#") },
+                placeholder = { Text(stringResource(R.string.add_tag)) }, singleLine = true,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
+                    if (newTag.isNotBlank()) scope.launch { repo.dao.updateTxn(t.copy(tags = (t.tagList + newTag).distinct().joinToString(","))) }
+                    newTag = ""
+                }),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+            if (t.kind == TxnKind.EXPENSE) {
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(
+                    if (t.owed.isNotBlank()) stringResource(R.string.split_with, t.owedMap.keys.joinToString(", ")) else stringResource(R.string.split_someone),
+                    onClick = { nav.navigate(app.masroof.Routes.split(t.id)) }
+                )
+                val members = repo.settings.prefs.value.members
+                if (members.isNotEmpty()) {
+                    Text(stringResource(R.string.who_paid), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SelectChip(stringResource(R.string.me), t.paidBy == null) { scope.launch { repo.dao.updateTxn(t.copy(paidBy = null)) } }
+                        members.forEach { m -> SelectChip(m, t.paidBy == m) { scope.launch { repo.dao.updateTxn(t.copy(paidBy = m)) } } }
+                    }
+                }
+            }
+
             Spacer(Modifier.height(24.dp))
             PrimaryButton(stringResource(R.string.save), onClick = {
                 scope.launch {

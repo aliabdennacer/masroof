@@ -50,19 +50,31 @@ fun TransactionsScreen(nav: NavHostController) {
     val cats by remember { repo.dao.categories() }.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     var catFilter by remember { mutableStateOf<Long?>(null) }
+    var showHidden by remember { mutableStateOf(false) }
+    val parsed = remember(query) { app.masroof.data.SearchQuery.parse(query) }
+    val hiddenIds = cats.filter { it.hidden }.map { it.id }.toSet()
+    val tags = all.flatMap { it.tagList }.distinct().take(8)
 
     val filtered = all.filter { t ->
-        (catFilter == null || t.categoryId == catFilter) &&
-            (query.isBlank() || t.merchant.contains(query, ignoreCase = true) ||
-                app.masroof.ui.Money.plain(t.amountMinor).contains(query))
+        (showHidden || t.categoryId !in hiddenIds) &&
+            (catFilter == null || t.categoryId == catFilter || cats.firstOrNull { it.id == t.categoryId }?.parentId == catFilter) &&
+            (query.isBlank() || parsed.matches(t, cats) || app.masroof.ui.Money.plain(t.amountMinor).contains(query.trim()))
     }
+    val total = repo.spent(filtered)
     val groups = filtered.groupBy { Repository.dayOf(it.time) }.toList()
 
     Column(Modifier.fillMaxSize()) {
-        TopBar(stringResource(R.string.transactions), onBack = null)
+        TopBar(stringResource(R.string.transactions), onBack = { nav.popBackStack() }) {
+            if (hiddenIds.isNotEmpty()) RoundButton(onClick = { showHidden = !showHidden }) {
+                androidx.compose.material3.Icon(
+                    if (showHidden) androidx.compose.material.icons.Icons.Outlined.Visibility else androidx.compose.material.icons.Icons.Outlined.VisibilityOff,
+                    contentDescription = stringResource(R.string.show_hidden)
+                )
+            }
+        }
         OutlinedTextField(
             value = query, onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.search_hint)) },
+            placeholder = { Text(stringResource(R.string.search_hint_smart)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true, shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
@@ -72,7 +84,14 @@ fun TransactionsScreen(nav: NavHostController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SelectChip(stringResource(R.string.all_accounts), catFilter == null) { catFilter = null }
-            cats.forEach { c -> SelectChip(c.label(), catFilter == c.id) { catFilter = c.id } }
+            tags.forEach { tg -> SelectChip("#$tg", query.trim() == "#$tg") { query = if (query.trim() == "#$tg") "" else "#$tg" } }
+            cats.filter { it.parentId == null && (showHidden || !it.hidden) }.forEach { c -> SelectChip(c.label(), catFilter == c.id) { catFilter = c.id } }
+        }
+        if (!parsed.isEmpty && query.isNotBlank()) {
+            Text(
+                stringResource(R.string.search_total, filtered.size, app.masroof.ui.Money.format(total)),
+                fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 20.dp)
+            )
         }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
             items(groups, key = { it.first.toString() }) { (day, list) ->

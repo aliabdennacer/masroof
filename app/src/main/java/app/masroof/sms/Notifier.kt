@@ -63,6 +63,7 @@ object Notifier {
 
     /** Called after every new purchase: the purchase alert, then any budget warning it causes. */
     suspend fun purchase(context: Context, repo: Repository, txn: Txn, categoryName: String?) {
+        app.masroof.widget.MasroofWidget.refresh(context)
         val prefs = repo.settings.prefs.value
         if (!prefs.onboarded || !allowed(context)) return
         if (txn.kind != TxnKind.EXPENSE && txn.kind != TxnKind.REFUND) return
@@ -71,8 +72,8 @@ object Notifier {
         val cycle = repo.cycle()
         val txns = repo.dao.txnsBetweenNow(cycle.startMillis, cycle.endMillis)
         val spent = repo.spent(txns)
-        val left = prefs.budgetMinor - spent
-        val today = if (prefs.budgetMinor > 0) maxOf(0, left / cycle.daysLeft()) else null
+        val left = repo.effectiveBudget() - spent
+        val today = if (repo.effectiveBudget() > 0) maxOf(0, left / cycle.daysLeft()) else null
 
         if (prefs.notifyPurchases && !(prefs.quietHours && inQuietHours())) {
             val title = if (prefs.hideAmounts) context.getString(R.string.notif_new_purchase)
@@ -92,8 +93,8 @@ object Notifier {
             runCatching { NotificationManagerCompat.from(context).notify(txn.id.toInt(), n) }
         }
 
-        if (prefs.budgetWarnings && txn.kind == TxnKind.EXPENSE) {
-            warnIfCrossed(context, repo, txn, txns, spent, prefs.budgetMinor)
+        if (prefs.budgetWarnings && prefs.warnAt > 0 && txn.kind == TxnKind.EXPENSE) {
+            warnIfCrossed(context, repo, txn, txns, spent, repo.effectiveBudget())
         }
     }
 
@@ -110,7 +111,8 @@ object Notifier {
                 val name = if (context.resources.configuration.locales[0].language == "ar") cat.nameAr else cat.name
                 message = when {
                     catBefore < cat.limitMinor && catSpent >= cat.limitMinor -> context.getString(R.string.warn_cat_over, name)
-                    catBefore < cat.limitMinor * 8 / 10 && catSpent >= cat.limitMinor * 8 / 10 ->
+                    cat.id in repo.settings.prefs.value.pausedIds -> context.getString(R.string.warn_paused, name)
+                    catBefore < cat.limitMinor * repo.settings.prefs.value.warnAt / 100 && catSpent >= cat.limitMinor * repo.settings.prefs.value.warnAt / 100 ->
                         context.getString(R.string.warn_cat_80, name, Money.format(cat.limitMinor - catSpent))
                     else -> null
                 }

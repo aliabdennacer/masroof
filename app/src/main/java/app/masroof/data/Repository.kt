@@ -28,7 +28,7 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         if (dao.categoryCount() > 0) return
         DefaultData.categories.forEachIndexed { index, seed ->
             val id = dao.insertCategory(
-                Category(name = seed.name, nameAr = seed.nameAr, color = seed.color, sort = index, key = seed.key)
+                Category(name = seed.name, nameAr = seed.nameAr, color = seed.color, sort = index, key = seed.key, icon = seed.icon)
             )
             seed.keywords.forEach { dao.putRule(Rule(pattern = it, categoryId = id, source = RuleSource.BUILT_IN)) }
         }
@@ -37,6 +37,20 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
     // ---------- Cycle maths ----------
 
     fun cycle(today: LocalDate = LocalDate.now(), payday: Int = settings.prefs.value.payday): Cycle {
+        val p = settings.prefs.value
+        if (p.cycleType == 1) {
+            // Weekly: starts on the chosen weekday.
+            val back = ((today.dayOfWeek.value - p.weekStart) % 7 + 7) % 7
+            val start = today.minusDays(back.toLong())
+            return Cycle(start, start.plusDays(7))
+        }
+        if (p.cycleType == 2) {
+            // Every two weeks from a known payday.
+            val anchor = LocalDate.ofEpochDay(if (p.biweeklyAnchor > 0) p.biweeklyAnchor else today.toEpochDay())
+            val diff = Math.floorMod(today.toEpochDay() - anchor.toEpochDay(), 14L)
+            val start = today.minusDays(diff)
+            return Cycle(start, start.plusDays(14))
+        }
         fun paydayIn(month: LocalDate): LocalDate {
             val len = month.lengthOfMonth()
             val day = if (payday >= 29) len else minOf(payday, len)
@@ -101,6 +115,7 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         if (id <= 0) return IngestResult(null, null) // already imported
         dao.upsertAccount(a.copy(parsedCount = a.parsedCount + 1, lastSeen = maxOf(a.lastSeen, time)))
         val saved = txn.copy(id = id)
+        afterNewTxn(saved)
         val catName = saved.categoryId?.let { cid -> dao.categoriesNow().firstOrNull { it.id == cid }?.name }
         IngestResult(saved, catName)
     }
@@ -146,6 +161,7 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         if (id <= 0) return IngestResult(null, null)
         dao.upsertAccount(a.copy(parsedCount = a.parsedCount + 1, lastSeen = maxOf(a.lastSeen, time)))
         val saved = txn.copy(id = id)
+        afterNewTxn(saved)
         val catName = saved.categoryId?.let { cid -> dao.categoriesNow().firstOrNull { it.id == cid }?.name }
         IngestResult(saved, catName)
     }
@@ -156,27 +172,73 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
         val duplicate = p.kind == TxnKind.EXPENSE &&
             dao.findSimilar(p.amountMinor, merchant, time - 120_000, time + 120_000) != null
         val reason = when {
-            p.currency != "QAR" -> ReviewReason.FOREIGN_CURRENCY
+            p.currency != settings.prefs.value.currency -> ReviewReason.FOREIGN_CURRENCY
             duplicate -> ReviewReason.MAYBE_DUPLICATE
             p.kind == TxnKind.TRANSFER && !settings.prefs.value.ignoreOwnTransfers -> ReviewReason.MAYBE_TRANSFER
             p.kind == TxnKind.TRANSFER && p.merchant != null -> ReviewReason.MAYBE_TRANSFER
             (p.kind == TxnKind.EXPENSE || p.kind == TxnKind.REFUND) && categoryId == null -> ReviewReason.UNKNOWN_CATEGORY
             else -> null
         }
-        return Txn(
-            amountMinor = p.amountMinor,
-            currency = p.currency,
-            merchant = merchant,
-            categoryId = categoryId,
-            kind = p.kind,
-            sender = sender,
-            card = p.card,
-            time = time,
-            rawText = body,
-            smsKey = "$sender|${time / 1000}|${p.amountMinor}",
-            needsReview = reason != null,
-            reviewReason = reason,
+        return applySmartRules(
+            Txn(
+                amountMinor = p.amountMinor,
+                currency = p.currency,
+                merchant = merchant,
+                categoryId = categoryId,
+                kind = p.kind,
+                sender = sender,
+                card = p.card,
+                time = time,
+                rawText = body,
+                smsKey = "$sender|${time / 1000}|${p.amountMinor}",
+                needsReview = reason != null,
+                reviewReason = reason,
+            )
         )
+    }
+
+    /** Runs the user's own if/then rules over a new purchase. */
+    suspend fun applySmartRules(t: Txn): Txn {
+        var out = t
+        val day = dayOf(t.time).dayOfWeek.value
+        for (r in dao.smartRulesNow()) {
+            if (r.merchantContains != null && !t.merchant.contains(r.merchantContains, ignoreCase = true)) continue
+            if (r.minMinor != null && t.amountMinor < r.minMinor) continue
+            if (r.maxMinor != null && t.amountMinor > r.maxMinor) continue
+            if (r.dayOfWeek != null && r.dayOfWeek != day) continue
+            if (r.sender != null && !r.sender.equals(t.sender, ignoreCase = true)) continue
+            if (r.setCategoryId != null) {
+                out = out.copy(categoryId = r.setCategoryId)
+                if (out.reviewReason == ReviewReason.UNKNOWN_CATEGORY) out = out.copy(needsReview = false, reviewReason = null)
+            }
+            if (r.setKind != null) {
+                out = out.copy(kind = r.setKind)
+                if (out.reviewReason == ReviewReason.MAYBE_TRANSFER || out.reviewReason == ReviewReason.UNKNOWN_CATEGORY)
+                    out = out.copy(needsReview = false, reviewReason = null)
+            }
+            if (!r.addTag.isNullOrBlank()) {
+                val tags = (out.tagList + r.addTag.trim().removePrefix("#")).distinct()
+                out = out.copy(tags = tags.joinToString(","))
+            }
+        }
+        return out
+    }
+
+    /** Things that happen after any new purchase: round-ups and bill matching. */
+    suspend fun afterNewTxn(t: Txn) {
+        if (t.kind != TxnKind.EXPENSE) return
+        val prefs = settings.prefs.value
+        if (prefs.roundUpGoal > 0) {
+            val step = 500L
+            val extra = (step - t.amountMinor % step) % step
+            if (extra > 0) dao.goalsNow().firstOrNull { it.id == prefs.roundUpGoal }?.let {
+                dao.putGoal(it.copy(savedMinor = it.savedMinor + extra))
+            }
+        }
+        val key = t.merchant.uppercase()
+        dao.billsNow().firstOrNull { it.confirmed && it.merchantKey != null && key.contains(it.merchantKey) }?.let { b ->
+            if (t.amountMinor > b.amountMinor) dao.putBill(b.copy(previousMinor = b.amountMinor, amountMinor = t.amountMinor))
+        }
     }
 
     /** Rules set by the user win over learned ones, which win over built-in keywords. */
@@ -189,11 +251,23 @@ class Repository(val dao: MasroofDao, val settings: Settings) {
             .firstOrNull()?.categoryId
     }
 
-    suspend fun addManual(amountMinor: Long, merchant: String, categoryId: Long?, time: Long = System.currentTimeMillis()) {
-        dao.insertTxn(
-            Txn(amountMinor = amountMinor, merchant = merchant.ifBlank { "Cash" }, categoryId = categoryId,
-                kind = TxnKind.EXPENSE, time = time)
+    suspend fun addManual(
+        amountMinor: Long, merchant: String, categoryId: Long?, time: Long = System.currentTimeMillis(),
+        account: String? = null, tags: String = "", note: String? = null,
+    ): Long {
+        val t = applySmartRules(
+            Txn(amountMinor = amountMinor, currency = settings.prefs.value.currency, merchant = merchant.ifBlank { "Cash" },
+                categoryId = categoryId, kind = TxnKind.EXPENSE, time = time, sender = account, tags = tags, note = note)
         )
+        val id = dao.insertTxn(t)
+        afterNewTxn(t.copy(id = id))
+        return id
+    }
+
+    /** The budget for this cycle after any overspending carried over. */
+    fun effectiveBudget(): Long = settings.prefs.value.let {
+        val adjust = if (it.carryCycleDay == cycle().start.toEpochDay()) it.carryOverMinor else 0L
+        maxOf(0, it.budgetMinor - adjust)
     }
 
     /** Sets the category; with [remember] every future purchase at this shop goes there too. */

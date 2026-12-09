@@ -4,6 +4,7 @@ import android.app.Application
 import app.masroof.data.AppDatabase
 import app.masroof.data.Repository
 import app.masroof.data.Settings
+import app.masroof.data.seedSeasons
 import app.masroof.sms.Notifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,7 @@ class MasroofApp : Application() {
         val db = AppDatabase.build(this)
         repo = Repository(db.dao(), Settings(this))
         Notifier.ensureChannel(this)
-        appScope.launch { repo.seedIfEmpty() }
+        appScope.launch { repo.seedIfEmpty(); repo.seedSeasons() }
         repo.settings.prefs.value.let { Notifier.scheduleSummary(this, it.dailySummary, it.summaryHour) }
     }
 }
