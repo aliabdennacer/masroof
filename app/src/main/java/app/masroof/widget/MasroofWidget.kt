@@ -13,6 +13,7 @@ import app.masroof.MainActivity
 import app.masroof.MasroofApp
 import app.masroof.R
 import app.masroof.ui.Money
+import app.masroof.ui.screens.Tiles
 import kotlinx.coroutines.launch
 
 /** Home-screen widget: budget left or spent so far, plus a quick "+" to add cash. */
@@ -34,7 +35,7 @@ class MasroofWidget : AppWidgetProvider() {
                 val spent = repo.spent(repo.dao.txnsBetweenNow(cycle.startMillis, cycle.endMillis))
                 val budget = repo.effectiveBudget()
                 // Same choice as the main Home widget: budget left (counting down) or spent so far (counting up).
-                val mode = app.masroof.ui.screens.Tiles.parse(prefs.homeCards).firstOrNull { it.type == "balance" }?.param ?: "auto"
+                val mode = Tiles.parse(prefs.homeCards).firstOrNull { it.type == "balance" }?.param ?: "auto"
                 val showLeft = budget > 0 && mode != "spent"
                 val value = if (showLeft) maxOf(0L, budget - spent) else spent
                 val views = RemoteViews(context.packageName, R.layout.widget_safe)
