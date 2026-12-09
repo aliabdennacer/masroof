@@ -34,6 +34,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,12 +64,31 @@ import app.masroof.ui.theme.C
 import app.masroof.ui.theme.MasroofTheme
 
 class MainActivity : AppCompatActivity() {
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        readTxnExtra(intent)
+    }
+
+    private fun readTxnExtra(intent: android.content.Intent?) {
+        val id = intent?.getLongExtra(app.masroof.sms.Notifier.EXTRA_TXN, -1L) ?: -1L
+        if (id > 0) PendingOpen.txn.value = id
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val repo = (application as MasroofApp).repo
+        readTxnExtra(intent)
         setContent {
-            MasroofTheme {
+            val prefs by repo.settings.prefs.collectAsState()
+            val dark = when (prefs.themeMode) { 1 -> false; 2 -> true; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+            androidx.compose.runtime.DisposableEffect(dark) {
+                val t = android.graphics.Color.TRANSPARENT
+                val style = if (dark) androidx.activity.SystemBarStyle.dark(t) else androidx.activity.SystemBarStyle.light(t, t)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose { }
+            }
+            MasroofTheme(themeMode = prefs.themeMode, accentId = prefs.accent) {
                 val nav = rememberNavController()
                 val start = remember { if (repo.settings.prefs.value.onboarded) Routes.HOME else Routes.ONBOARDING }
                 Root(nav, start)
@@ -76,6 +96,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
+/** A purchase to open, set when the user taps a notification. */
+object PendingOpen {
+    val txn = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+}
+
+/** Shared "Undo" bar for the whole app. */
+val LocalSnackbar = androidx.compose.runtime.staticCompositionLocalOf { androidx.compose.material3.SnackbarHostState() }
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -109,9 +137,19 @@ private fun Root(nav: NavHostController, start: String) {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = tabs.any { it.route == route }
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    val pending by PendingOpen.txn.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(pending, route) {
+        val id = pending
+        if (id != null && route != null && route != Routes.ONBOARDING) {
+            PendingOpen.txn.value = null
+            nav.navigate(Routes.txn(id))
+        }
+    }
 
     Scaffold(
         containerColor = C.Ground,
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         bottomBar = {
             AnimatedVisibility(showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                 BottomBar(nav, route)
@@ -121,11 +159,12 @@ private fun Root(nav: NavHostController, start: String) {
             AnimatedVisibility(showBar, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 FloatingActionButton(
                     onClick = { nav.navigate(Routes.ADD) },
-                    containerColor = C.Lime, contentColor = C.Ink, shape = RoundedCornerShape(20.dp)
+                    containerColor = C.Lime, contentColor = C.OnAccent, shape = RoundedCornerShape(20.dp)
                 ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_expense), modifier = Modifier.size(26.dp)) }
             }
         },
     ) { inner ->
+        androidx.compose.runtime.CompositionLocalProvider(LocalSnackbar provides snackbar) {
         Box(Modifier.padding(inner)) {
             NavHost(
                 nav, startDestination = start,
@@ -172,6 +211,7 @@ private fun Root(nav: NavHostController, start: String) {
                 composable(Routes.SETUP) { SetupBudgetScreen(onDone = { nav.popBackStack() }, showBack = true, onBack = { nav.popBackStack() }) }
             }
         }
+        }
     }
 }
 
@@ -180,7 +220,7 @@ private fun isTabSwitch(from: String?, to: String?): Boolean =
 
 @Composable
 private fun BottomBar(nav: NavHostController, route: String?) {
-    NavigationBar(containerColor = Color.White) {
+    NavigationBar(containerColor = C.Card) {
         tabs.forEach { tab ->
             NavigationBarItem(
                 selected = route == tab.route,

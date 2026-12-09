@@ -50,9 +50,13 @@ fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.95f else 1f, spring(dampingRatio = 0.6f, stiffness = 700f), label = "press")
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     return this
         .graphicsLayer { scaleX = scale; scaleY = scale }
-        .clickable(interactionSource = source, indication = LocalIndication.current, enabled = enabled, onClick = onClick)
+        .clickable(interactionSource = source, indication = LocalIndication.current, enabled = enabled) {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+            onClick()
+        }
 }
 
 /** Counts up to [minor] (in fils) the first time and whenever it changes. */

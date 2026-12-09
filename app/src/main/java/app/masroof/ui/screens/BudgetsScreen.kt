@@ -68,7 +68,7 @@ fun BudgetsScreen(nav: NavHostController) {
             fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 20.dp)
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(C.Ink).padding(14.dp)) {
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(C.Strong).padding(14.dp)) {
                 Text(stringResource(R.string.spent), fontSize = 12.sp, color = C.OnInkMuted)
                 Text(Money.plain(spent, true), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = C.Lime)
             }

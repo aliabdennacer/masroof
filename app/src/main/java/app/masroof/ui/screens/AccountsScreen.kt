@@ -68,7 +68,7 @@ fun AccountsScreen(nav: NavHostController) {
                         Switch(
                             checked = a.enabled,
                             onCheckedChange = { on -> scope.launch { repo.dao.upsertAccount(a.copy(enabled = on)) } },
-                            colors = SwitchDefaults.colors(checkedTrackColor = C.Ink, checkedThumbColor = Color.White)
+                            colors = SwitchDefaults.colors(checkedTrackColor = C.SwitchTrack, checkedThumbColor = C.SwitchThumb)
                         )
                     }
                     if (a.unreadableCount > 0) {

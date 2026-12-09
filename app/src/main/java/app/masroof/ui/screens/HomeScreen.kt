@@ -109,8 +109,8 @@ fun HomeScreen(nav: NavHostController) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.safe_today), color = C.OnInkMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 if (prefs.budgetMinor > 0) {
-                    if (over) Pill(stringResource(R.string.over_budget), C.WarnBright, C.Ink)
-                    else Pill(stringResource(R.string.on_track), C.Lime, C.Ink)
+                    if (over) Pill(stringResource(R.string.over_budget), C.WarnBright, C.OnAccent)
+                    else Pill(stringResource(R.string.on_track), C.Lime, C.OnAccent)
                 }
             }
             if (safe != null) {

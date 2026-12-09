@@ -21,6 +21,7 @@ import java.util.Locale
 @Composable
 fun rememberRepo(): Repository = (LocalContext.current.applicationContext as MasroofApp).repo
 
+@Composable
 fun Category?.colorOr(): Color = this?.let { Color(it.color) } ?: C.Muted
 
 fun amountText(t: Txn): String {
@@ -34,6 +35,7 @@ fun amountText(t: Txn): String {
     return prefix + v + cur
 }
 
+@Composable
 fun amountColor(t: Txn): Color = when (t.kind) {
     TxnKind.REFUND, TxnKind.INCOME -> C.Good
     TxnKind.TRANSFER, TxnKind.IGNORED -> C.Muted

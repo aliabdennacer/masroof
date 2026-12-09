@@ -91,7 +91,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         if (hasSms()) startImport() else step = Step.DENIED
     }
 
-    val bg by androidx.compose.animation.animateColorAsState(if (step == Step.WELCOME) C.Ink else C.Ground, label = "bg")
+    val bg by androidx.compose.animation.animateColorAsState(if (step == Step.WELCOME) C.Strong else C.Ground, label = "bg")
     Box(Modifier.fillMaxSize().background(bg)) {
         androidx.compose.animation.AnimatedContent(
             targetState = step,
@@ -145,7 +145,7 @@ private fun Welcome(onNext: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 40.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(C.Lime), contentAlignment = Alignment.Center) {
-                Text("م", color = C.Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("م", color = C.OnAccent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.app_name), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
@@ -169,7 +169,7 @@ private fun Welcome(onNext: () -> Unit) {
         Box(
             Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(18.dp)).background(C.Lime).clickable(onClick = onNext),
             contentAlignment = Alignment.Center
-        ) { Text(stringResource(R.string.get_started), color = C.Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.get_started), color = C.OnAccent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -195,7 +195,7 @@ private fun SmsStep(onAllow: () -> Unit, onSkip: () -> Unit, onNotifications: ()
             Text("QNB: Purchase of QAR 48.50 at TALABAT…", color = Color(0xFFD6DAD5), fontSize = 13.sp)
             Text("↓", color = C.Lime, fontWeight = FontWeight.Bold)
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Card).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Talabat", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -234,7 +234,7 @@ private fun DeniedStep(onOpenSettings: () -> Unit, onRetry: () -> Unit, onSkip: 
         listOf(R.string.sms_denied_step1, R.string.sms_denied_step2, R.string.sms_denied_step3).forEachIndexed { i, res ->
             CardBox(Modifier.padding(vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(30.dp).clip(CircleShape).background(C.Ink), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(C.Strong), contentAlignment = Alignment.Center) {
                         Text("${i + 1}", color = C.Lime, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(12.dp))
@@ -347,8 +347,8 @@ fun SetupBudgetScreen(onDone: () -> Unit, showBack: Boolean, onBack: () -> Unit)
                 row.forEach { d ->
                     val sel = payday == d
                     Box(
-                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(14.dp)).background(if (sel) C.Ink else C.Card)
-                            .border(1.dp, if (sel) C.Ink else C.Line, RoundedCornerShape(14.dp)).clickable { payday = d },
+                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(14.dp)).background(if (sel) C.Strong else C.Card)
+                            .border(1.dp, if (sel) C.Strong else C.Line, RoundedCornerShape(14.dp)).clickable { payday = d },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(if (d == 31) stringResource(R.string.payday_last) else "$d", color = if (sel) C.Lime else C.Ink, fontWeight = FontWeight.SemiBold)

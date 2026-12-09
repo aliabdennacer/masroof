@@ -21,5 +21,6 @@ class MasroofApp : Application() {
         repo = Repository(db.dao(), Settings(this))
         Notifier.ensureChannel(this)
         appScope.launch { repo.seedIfEmpty() }
+        repo.settings.prefs.value.let { Notifier.scheduleSummary(this, it.dailySummary, it.summaryHour) }
     }
 }

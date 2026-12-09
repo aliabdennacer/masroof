@@ -5,6 +5,16 @@ import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import app.masroof.ui.SelectChip
+import app.masroof.ui.pressable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -80,9 +90,54 @@ fun SettingsScreen(nav: NavHostController) {
             NavRow(stringResource(R.string.review_title), null, { nav.navigate(Routes.REVIEW) }, showDivider = false)
         }
 
-        SectionLabel(stringResource(R.string.sec_privacy))
+        SectionLabel(stringResource(R.string.sec_appearance))
         CardBox(padding = 14) {
-            ToggleRow(stringResource(R.string.notify_purchases), null, prefs.notifyPurchases) { v -> repo.settings.update { it.copy(notifyPurchases = v) } }
+            Text(stringResource(R.string.theme), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0 to R.string.theme_system, 1 to R.string.theme_light, 2 to R.string.theme_dark).forEach { (mode, label) ->
+                    SelectChip(stringResource(label), prefs.themeMode == mode) { repo.settings.update { it.copy(themeMode = mode) } }
+                }
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.accent), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                app.masroof.ui.theme.Accents.forEach { a ->
+                    val selected = prefs.accent == a.id
+                    val ring by androidx.compose.animation.core.animateDpAsState(if (selected) 3.dp else 0.dp, label = "ring")
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(a.color)
+                            .border(ring, C.Ink, CircleShape)
+                            .pressable { repo.settings.update { it.copy(accent = a.id) } }
+                    )
+                }
+            }
+        }
+
+        SectionLabel(stringResource(R.string.sec_notifications))
+        CardBox(padding = 14) {
+            ToggleRow(stringResource(R.string.purchase_alerts), null, prefs.notifyPurchases) { v -> repo.settings.update { it.copy(notifyPurchases = v) } }
+            ToggleRow(stringResource(R.string.budget_warnings), stringResource(R.string.budget_warnings_sub), prefs.budgetWarnings) { v ->
+                repo.settings.update { it.copy(budgetWarnings = v) }
+            }
+            ToggleRow(stringResource(R.string.daily_summary), stringResource(R.string.daily_summary_sub), prefs.dailySummary) { v ->
+                repo.settings.update { it.copy(dailySummary = v) }
+                app.masroof.sms.Notifier.scheduleSummary(context, v, prefs.summaryHour)
+            }
+            androidx.compose.animation.AnimatedVisibility(prefs.dailySummary) {
+                Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(19, 20, 21, 22).forEach { h ->
+                        SelectChip("$h:00", prefs.summaryHour == h) {
+                            repo.settings.update { it.copy(summaryHour = h) }
+                            app.masroof.sms.Notifier.scheduleSummary(context, true, h)
+                        }
+                    }
+                }
+            }
+            ToggleRow(stringResource(R.string.quiet_hours), stringResource(R.string.quiet_hours_sub), prefs.quietHours) { v ->
+                repo.settings.update { it.copy(quietHours = v) }
+            }
             ToggleRow(stringResource(R.string.hide_amounts), null, prefs.hideAmounts) { v -> repo.settings.update { it.copy(hideAmounts = v) } }
         }
 

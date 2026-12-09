@@ -38,10 +38,14 @@ import app.masroof.ui.TopBar
 import app.masroof.ui.TxnRow
 import app.masroof.ui.label
 import app.masroof.ui.theme.C
+import kotlinx.coroutines.launch
 
 @Composable
 fun TransactionsScreen(nav: NavHostController) {
     val repo = rememberRepo()
+    val snackbar = app.masroof.LocalSnackbar.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val all by remember { repo.dao.allTxns() }.collectAsState(initial = emptyList())
     val cats by remember { repo.dao.categories() }.collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
@@ -80,10 +84,25 @@ fun TransactionsScreen(nav: NavHostController) {
                 CardBox(padding = 14) {
                     list.forEachIndexed { i, t ->
                         val cat = cats.firstOrNull { it.id == t.categoryId }
-                        TxnRow(
-                            cat.colorOr(), t.merchant, metaLine(t, cats), amountText(t), amountColor(t),
-                            onClick = { nav.navigate(Routes.txn(t.id)) }, showDivider = i < list.size - 1
-                        )
+                        app.masroof.ui.SwipeRow(
+                            startLabel = stringResource(R.string.swipe_category),
+                            endLabel = stringResource(if (t.kind == app.masroof.data.TxnKind.IGNORED) R.string.swipe_count else R.string.swipe_ignore),
+                            onSwipeToEnd = { nav.navigate(Routes.txn(t.id)) },
+                            onSwipeToStart = {
+                                val newKind = if (t.kind == app.masroof.data.TxnKind.IGNORED) app.masroof.data.TxnKind.EXPENSE else app.masroof.data.TxnKind.IGNORED
+                                scope.launch {
+                                    repo.setKind(t, newKind)
+                                    val msg = ctx.getString(if (newKind == app.masroof.data.TxnKind.IGNORED) R.string.marked_ignored else R.string.marked_expense, t.merchant)
+                                    val res = snackbar.showSnackbar(msg, ctx.getString(R.string.undo), duration = androidx.compose.material3.SnackbarDuration.Short)
+                                    if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) repo.dao.updateTxn(t)
+                                }
+                            },
+                        ) {
+                            TxnRow(
+                                cat.colorOr(), t.merchant, metaLine(t, cats), amountText(t), amountColor(t),
+                                onClick = { nav.navigate(Routes.txn(t.id)) }, showDivider = i < list.size - 1
+                            )
+                        }
                     }
                 }
                 }

@@ -1,46 +1,103 @@
 package app.masroof.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-object C {
-    val Ground = Color(0xFFF4F5F0)
-    val Ink = Color(0xFF101312)
-    val Lime = Color(0xFFD4F25A)
-    val LimeSoft = Color(0xFFEEF8C9)
-    val LimeInk = Color(0xFF4A5A0C)
-    val Muted = Color(0xFF5B625E)
-    val OnInkMuted = Color(0xFFB9BFBA)
-    val Card = Color(0xFFFFFFFF)
-    val Line = Color(0xFFE4E7DF)
-    val Divider = Color(0xFFEEF0EA)
-    val Track = Color(0xFF2A2F2C)
-    val Warn = Color(0xFFB4440A)
-    val WarnSoft = Color(0xFFFFF1E6)
-    val WarnBright = Color(0xFFFFB27A)
-    val Good = Color(0xFF3B7A0F)
-}
+/** One accent the user can pick: the colour, a soft tint of it, and a dark ink for text on the tint. */
+@Immutable
+data class Accent(val id: String, val color: Color, val soft: Color, val ink: Color)
 
-private val scheme = lightColorScheme(
-    primary = C.Ink,
-    onPrimary = Color.White,
-    secondary = C.Lime,
-    onSecondary = C.Ink,
-    background = C.Ground,
-    onBackground = C.Ink,
-    surface = C.Card,
-    onSurface = C.Ink,
-    surfaceVariant = C.Divider,
-    onSurfaceVariant = C.Muted,
-    outline = C.Line,
-    error = C.Warn,
+val Accents = listOf(
+    Accent("lime", Color(0xFFD4F25A), Color(0xFFEEF8C9), Color(0xFF4A5A0C)),
+    Accent("sky", Color(0xFF8FD3FF), Color(0xFFDDF1FF), Color(0xFF0F4C75)),
+    Accent("mint", Color(0xFF7EE2B8), Color(0xFFDDF7EC), Color(0xFF0E5A3C)),
+    Accent("coral", Color(0xFFFFB199), Color(0xFFFFE6DE), Color(0xFF8A2F12)),
+    Accent("lavender", Color(0xFFC9B6FF), Color(0xFFEEE8FF), Color(0xFF4B2A9E)),
+    Accent("sand", Color(0xFFF2D27A), Color(0xFFFBF1D2), Color(0xFF6B5200)),
 )
+
+@Immutable
+data class Palette(
+    val ground: Color,
+    val ink: Color,
+    val strong: Color,
+    val onStrong: Color,
+    val onStrongMuted: Color,
+    val card: Color,
+    val line: Color,
+    val divider: Color,
+    val muted: Color,
+    val track: Color,
+    val accent: Color,
+    val accentSoft: Color,
+    val accentInk: Color,
+    val warn: Color,
+    val warnSoft: Color,
+    val warnBright: Color,
+    val good: Color,
+    val dark: Boolean,
+)
+
+private fun lightPalette(a: Accent) = Palette(
+    ground = Color(0xFFF4F5F0), ink = Color(0xFF101312), strong = Color(0xFF101312), onStrong = Color.White,
+    onStrongMuted = Color(0xFFB9BFBA), card = Color.White, line = Color(0xFFE4E7DF), divider = Color(0xFFEEF0EA),
+    muted = Color(0xFF5B625E), track = Color(0xFF2A2F2C), accent = a.color, accentSoft = a.soft, accentInk = a.ink,
+    warn = Color(0xFFB4440A), warnSoft = Color(0xFFFFF1E6), warnBright = Color(0xFFFFB27A), good = Color(0xFF3B7A0F), dark = false,
+)
+
+private fun darkPalette(a: Accent) = Palette(
+    ground = Color(0xFF0E1110), ink = Color(0xFFF1F3EE), strong = Color(0xFF242A27), onStrong = Color.White,
+    onStrongMuted = Color(0xFFA9B0AB), card = Color(0xFF171B19), line = Color(0xFF2A302D), divider = Color(0xFF222725),
+    muted = Color(0xFF9AA29C), track = Color(0xFF353C38), accent = a.color,
+    accentSoft = a.color.copy(alpha = 0.18f).compositeOver(Color(0xFF171B19)), accentInk = a.color,
+    warn = Color(0xFFFF9A62), warnSoft = Color(0xFF3A2116), warnBright = Color(0xFFFFB27A), good = Color(0xFF9BDB6B), dark = true,
+)
+
+val LocalPalette = staticCompositionLocalOf { lightPalette(Accents.first()) }
+
+/** Colour tokens. Read through the palette so dark mode and accents apply everywhere. */
+object C {
+    val Ground: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ground
+    /** Main text colour. */
+    val Ink: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ink
+    /** Solid dark surfaces: the hero card, selected chips, main buttons. */
+    val Strong: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.strong
+    val OnStrong: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.onStrong
+    val OnInkMuted: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.onStrongMuted
+    val Card: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.card
+    val Line: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.line
+    val Divider: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.divider
+    val Muted: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.muted
+    val Track: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.track
+    /** The user's accent colour (lime by default). */
+    val Lime: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.accent
+    val LimeSoft: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.accentSoft
+    val LimeInk: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.accentInk
+    /** Text on top of the accent colour; accents are all light, so this stays dark. */
+    val OnAccent: Color = Color(0xFF101312)
+    val Warn: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.warn
+    val WarnSoft: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.warnSoft
+    val WarnBright: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.warnBright
+    val Good: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.good
+    /** Main buttons: ink in light mode, the accent in dark mode so they stand out. */
+    val Primary: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.let { if (it.dark) it.accent else it.strong }
+    val OnPrimary: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.let { if (it.dark) OnAccent else Color.White }
+    val SwitchTrack: Color @Composable @ReadOnlyComposable get() = Primary
+    val SwitchThumb: Color @Composable @ReadOnlyComposable get() = OnPrimary
+}
 
 private val type = Typography(
     headlineLarge = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp),
@@ -53,7 +110,27 @@ private val type = Typography(
     labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
 )
 
+/** [themeMode]: 0 = follow the phone, 1 = light, 2 = dark. */
 @Composable
-fun MasroofTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, typography = type, content = content)
+fun MasroofTheme(themeMode: Int = 0, accentId: String = "lime", content: @Composable () -> Unit) {
+    val dark = when (themeMode) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
+    val accent = Accents.firstOrNull { it.id == accentId } ?: Accents.first()
+    val p = if (dark) darkPalette(accent) else lightPalette(accent)
+    val scheme = if (dark) darkColorScheme(
+        primary = p.ink, onPrimary = p.ground, secondary = p.accent, onSecondary = C.OnAccent,
+        background = p.ground, onBackground = p.ink, surface = p.card, onSurface = p.ink,
+        surfaceVariant = p.divider, onSurfaceVariant = p.muted, outline = p.line, error = p.warn,
+        surfaceContainerHigh = p.card, surfaceContainer = p.card,
+    ) else lightColorScheme(
+        primary = p.ink, onPrimary = Color.White, secondary = p.accent, onSecondary = C.OnAccent,
+        background = p.ground, onBackground = p.ink, surface = p.card, onSurface = p.ink,
+        surfaceVariant = p.divider, onSurfaceVariant = p.muted, outline = p.line, error = p.warn,
+    )
+    CompositionLocalProvider(LocalPalette provides p) {
+        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+    }
 }

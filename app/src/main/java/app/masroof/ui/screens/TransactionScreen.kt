@@ -116,8 +116,17 @@ fun TransactionScreen(nav: NavHostController, id: Long) {
                 }
             })
             if (t.rawText == null) {
+                val snackbar = app.masroof.LocalSnackbar.current
+                val ctx = androidx.compose.ui.platform.LocalContext.current
                 SecondaryButton(stringResource(R.string.delete), onClick = {
-                    scope.launch { repo.dao.deleteTxn(t); nav.popBackStack() }
+                    val app = ctx.applicationContext as app.masroof.MasroofApp
+                    nav.popBackStack()
+                    app.appScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                        repo.dao.deleteTxn(t)
+                        val res = snackbar.showSnackbar(ctx.getString(R.string.deleted, t.merchant), ctx.getString(R.string.undo),
+                            duration = androidx.compose.material3.SnackbarDuration.Short)
+                        if (res == androidx.compose.material3.SnackbarResult.ActionPerformed) repo.dao.insertTxn(t)
+                    }
                 })
             }
         }

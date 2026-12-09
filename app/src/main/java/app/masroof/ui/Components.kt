@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -83,7 +84,7 @@ fun CardBox(modifier: Modifier = Modifier, padding: Int = 14, content: @Composab
 @Composable
 fun InkCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(C.Ink).padding(horizontal = 20.dp, vertical = 20.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(C.Strong).padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content
     )
@@ -114,9 +115,9 @@ fun Pill(text: String, bg: Color, fg: Color) {
 @Composable
 fun SelectChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) C.Ink else C.Card, label = "chipBg")
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) C.Strong else C.Card, label = "chipBg")
     val fg by androidx.compose.animation.animateColorAsState(if (selected) C.Lime else C.Ink, label = "chipFg")
-    val line by androidx.compose.animation.animateColorAsState(if (selected) C.Ink else Color(0xFFDADDD5), label = "chipLine")
+    val line by androidx.compose.animation.animateColorAsState(if (selected) C.Strong else C.Line, label = "chipLine")
     Box(
         Modifier.pressable(onClick = onClick).heightIn(min = 40.dp).clip(shape)
             .background(bg)
@@ -133,11 +134,16 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.97f else 1f, label = "btn")
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Button(
-        onClick = onClick, enabled = enabled, interactionSource = source,
+        onClick = {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            onClick()
+        },
+        enabled = enabled, interactionSource = source,
         modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }.fillMaxWidth().height(54.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = C.Ink, contentColor = Color.White)
+        colors = ButtonDefaults.buttonColors(containerColor = C.Primary, contentColor = C.OnPrimary)
     ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
 }
 
@@ -158,9 +164,14 @@ fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boo
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = C.Muted)
         }
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
         Switch(
-            checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = C.Ink, checkedThumbColor = Color.White)
+            checked = checked,
+            onCheckedChange = {
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                onChange(it)
+            },
+            colors = SwitchDefaults.colors(checkedTrackColor = C.SwitchTrack, checkedThumbColor = C.SwitchThumb)
         )
     }
 }
@@ -215,5 +226,57 @@ fun TxnRow(
             Text(amount, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = amountColor)
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Divider))
+    }
+}
+
+
+/**
+ * A row that can be swiped: towards the end to change the category,
+ * towards the start to flip "not an expense". It springs back after acting.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun SwipeRow(
+    startLabel: String,
+    endLabel: String,
+    onSwipeToEnd: () -> Unit,
+    onSwipeToStart: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when (value) {
+                androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd -> {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onSwipeToEnd()
+                }
+                androidx.compose.material3.SwipeToDismissBoxValue.EndToStart -> {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onSwipeToStart()
+                }
+                else -> Unit
+            }
+            false
+        },
+        positionalThreshold = { it * 0.35f },
+    )
+    androidx.compose.material3.SwipeToDismissBox(
+        state = state,
+        backgroundContent = {
+            val toEnd = state.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd
+            val active = state.dismissDirection != androidx.compose.material3.SwipeToDismissBoxValue.Settled
+            Box(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
+                    .background(if (!active) Color.Transparent else if (toEnd) C.LimeSoft else C.WarnSoft)
+                    .padding(horizontal = 18.dp),
+                contentAlignment = if (toEnd) Alignment.CenterStart else Alignment.CenterEnd
+            ) {
+                if (active) Text(
+                    if (toEnd) startLabel else endLabel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (toEnd) C.LimeInk else C.Warn
+                )
+            }
+        },
+    ) {
+        Box(Modifier.fillMaxWidth().background(C.Card)) { content() }
     }
 }
